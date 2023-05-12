@@ -9,15 +9,17 @@
     "web": "expo start --web"
   },
   "dependencies": {
+    "cameraview": "file:./cameraview",
     "expo": "~48.0.15",
+    "expo-camera": "~13.2.1",
     "expo-cli": "^6.3.7",
+    "expo-file-system": "~15.2.2",
     "expo-splash-screen": "~0.18.2",
     "expo-status-bar": "~1.4.4",
     "react": "18.2.0",
+    "react-dom": "^18.2.0",
     "react-native": "0.71.7",
-    "expo-file-system": "~15.2.2",
-    "expo-camera": "~13.2.1",
-    "cameraview":"file:./cameraview"
+    "react-native-web": "~0.18.11"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0"

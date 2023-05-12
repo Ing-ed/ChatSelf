@@ -5,6 +5,7 @@ import { Contexto } from "../Context/Contexto"
 import { Boton } from "./Boton"
 import * as FileSystem from 'expo-file-system'
 import { TakeImage } from "./TakeImage"
+import { Picture } from "./Picture"
 
 export function MyModal({idEntry}){             
     // idEntry es el nombre del archivo que vamos a abrir
@@ -99,11 +100,13 @@ export function MyModal({idEntry}){
                 setCount(getCount+1)
                 arr.map((item,index) =>{
                     if(item.startsWith("|~|")){
-                        chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
+                        // chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
+                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
                         count++
                     } else{
                         chat.push(<TextInput value={item} key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>)
                     }
+                    console.log("Añadido item",index)
                 })
                 setCount(count)
                 setChatCount(chat.length)
@@ -113,7 +116,7 @@ export function MyModal({idEntry}){
             })
             .catch((e) => setFile("se produjo un error al leer el archivo"))
         } else {
-            setChatCount(1)
+            setChatCount(0)
             setChat([...getChat,
             <TextInput key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
             ])
@@ -135,10 +138,15 @@ export function MyModal({idEntry}){
         console.log(val,text)
         // }
     }
-
-    // useEffect(() =>{
-    //     console.log(chatText.length,chatText)
-    // },[chatText])
+    
+    // asigna referencias a cada mensaje
+    // para saber cual es el que se esta modificando
+    function assignRef(index){
+        return function(ref){
+            chatRef.current[index] = ref
+        }
+    }
+    // Agregar picture al chat
     function Pic(val){
         console.log(getCount)
         let img = `${FileSystem.documentDirectory}img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`
@@ -152,22 +160,31 @@ export function MyModal({idEntry}){
             setChatText(chat)
             // console.log(getChatText)
             setChat([...getChat,
-                <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
+                // <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
+                <Picture ky = {getChatCount+1} key={getChatCount+1} src={img} Delete={Delete}/>,
                 <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
             ])
             setChatCount(getChatCount + 2)
         })
         .catch((e) => console.log(e))
     }
-    function assignRef(index){
-        return function(ref){
-            chatRef.current[index] = ref
-        }
+    //borrar picture seleccionada
+    function Delete(ref){
+        console.log("borrando item -> ",ref)
+        let chat = [...getChatText]
+        chat.splice(ref,1)
+        setCount(getCount-1)
+        setChatText(chat)
+        chat = [...getChat]
+        chat.splice(ref,1)
+        setChat(chat)
     }
+    // Mostrar la camara
     function Cam(){
         setCamDialog(1-getCamDialog)
         setCamText(getCamText === "Foto"? "Cerrar":"Foto")
     }
+    // Enviar mensaje y agregar nuevo espacio
     function AddChat(){
         setChatCount(getChatCount + 1)
         setChat([...getChat,<TextInput ref={assignRef(getChatCount)} key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>])
