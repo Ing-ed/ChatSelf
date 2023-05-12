@@ -1,0 +1,208 @@
+import { Text, TextInput, Image, View, ScrollView,BackHandler,  ToastAndroid, Modal } from "react-native"
+import { useContext, useEffect, useState, useRef } from "react"
+import { estilo } from "./estilo"
+import { Contexto } from "../Context/Contexto"
+import { Boton } from "./Boton"
+import * as FileSystem from 'expo-file-system'
+import { TakeImage } from "./TakeImage"
+
+export function MyModal({idEntry}){             
+    // idEntry es el nombre del archivo que vamos a abrir
+    let [getText,setText] = useState([])        //contenido del texto que vamos a guardar
+    let [getFile,setFile] = useState("")        //contenido del archivo que vamos a abrir
+    let [getName,setName] = useState("")        //nombre del archivo que vamos a guardar
+    let [getCount,setCount] = useState(0)
+    let [getChat,setChat] = useState([])
+    let [getChatText,setChatText] = useState([])
+    let [getChatCount,setChatCount] = useState(0)
+    let [getDialog,setDialog] = useState(false)
+    let [getCamDialog,setCamDialog] = useState(false)
+    let [getCamText,setCamText] = useState("Foto")
+    let {showModal,cantEntries, modal} = useContext(Contexto)
+    let RTref = useRef(null)
+    let chatRef = useRef([])
+
+
+    function Guardar(){
+        // console.log(getChatText)
+        let aa = ""
+        getChatText.map((chat) => {
+            aa += chat + "|~|"
+        })
+        setText("aa",aa)
+        console.log(JSON.stringify(getChatText))
+        let name =""
+        if(getName === ""){
+            name = idEntry
+            ToastAndroid.show("Ingrese un nombre",ToastAndroid.SHORT)
+            return 
+        } else if(!getName.endsWith(".txt")){
+            name = `${getName}.txt`
+            // console.log(name)
+        }
+        else{
+            name = getName
+            // console.log("aca")
+        }
+        FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
+        .then((res) =>{
+            if(res.includes(name))
+            {
+                FileSystem.deleteAsync(`${FileSystem.documentDirectory}${name}`)
+                .then(()=>{
+                    // console.log(getText)
+                    FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name.trim()}`,JSON.stringify(getChatText))
+                    .then(() => {
+                        ToastAndroid.show(`Guardado con exito la entrada ${name}`,ToastAndroid.SHORT) 
+                        showModal(0)
+                        })
+                })
+                .catch(() => ToastAndroid.show("Error al guardar",ToastAndroid.SHORT))
+            } else {
+                let arr = getChatText
+                arr.map((item,index) =>{
+                    if(item.startsWith("|~|")){
+                        FileSystem.moveAsync({
+                            from:`${FileSystem.documentDirectory}${item.replace("|~|","")}`,
+                            to:`${FileSystem.documentDirectory}${item.replace("img_","img_"+name.replace(".txt","")).replace("|~|","")}`
+                        }).then(() => console.log("cambiado nombre"))
+                        .catch((e) =>console.log(e))
+                        arr[index] = `${item.replace("img_","img_"+name.replace(".txt",""))}`
+                        console.log(arr)
+                    }
+                })
+                console.log(arr)
+                setChatText(arr)
+                FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name.trim()}`,JSON.stringify(getChatText))
+                .then(() => 
+                {
+                    ToastAndroid.show(`Guardado con exito la entrada ${name}`,ToastAndroid.SHORT)
+                    showModal(0)
+                })
+                .catch(() => ToastAndroid.show("Error al guardar",ToastAndroid.SHORT))
+            }
+        })
+    }
+    // useEffect(() =>{
+    //     console.log("chatTextUseEff",getCount)
+    // },[getCount])
+
+    useEffect(() =>{        
+        if(idEntry != ""){
+            setName(idEntry)
+            FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
+            .then((res) => {
+                let arr = JSON.parse(res)
+                setChatText(arr)
+                let count = 0;
+                let chat =[]
+                setCount(getCount+1)
+                arr.map((item,index) =>{
+                    if(item.startsWith("|~|")){
+                        chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
+                        count++
+                    } else{
+                        chat.push(<TextInput value={item} key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>)
+                    }
+                })
+                setCount(count)
+                setChatCount(chat.length)
+                setChat(chat)
+                // console.log(getChatCount)
+                // console.log(JSON.parse(res))
+            })
+            .catch((e) => setFile("se produjo un error al leer el archivo"))
+        } else {
+            setChatCount(1)
+            setChat([...getChat,
+            <TextInput key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
+            ])
+        }
+        let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
+            if(getDialog){
+                setDialog(0)
+            } else {
+                setDialog(true)
+            }
+            return true
+        })
+        return () => backhandler.remove()
+    },[])
+    function handleText(text,val){
+        let chatText = [...getChatText]
+        chatText[val] = text
+        setChatText(chatText)
+        console.log(val,text)
+        // }
+    }
+
+    // useEffect(() =>{
+    //     console.log(chatText.length,chatText)
+    // },[chatText])
+    function Pic(val){
+        console.log(getCount)
+        let img = `${FileSystem.documentDirectory}img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`
+        FileSystem.moveAsync({
+            from:val,
+            to:img
+        }).then(()=>{
+            let chat = [...getChatText]
+            chat.push(`|~|img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`)
+            setCount(getCount+1)
+            setChatText(chat)
+            // console.log(getChatText)
+            setChat([...getChat,
+                <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
+                <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
+            ])
+            setChatCount(getChatCount + 2)
+        })
+        .catch((e) => console.log(e))
+    }
+    function assignRef(index){
+        return function(ref){
+            chatRef.current[index] = ref
+        }
+    }
+    function Cam(){
+        setCamDialog(1-getCamDialog)
+        setCamText(getCamText === "Foto"? "Cerrar":"Foto")
+    }
+    function AddChat(){
+        setChatCount(getChatCount + 1)
+        setChat([...getChat,<TextInput ref={assignRef(getChatCount)} key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>])
+    }
+    return(
+        <View style = {estilo.styleModal}>
+            <ScrollView centerContent={true}>  
+                <View style = {{minHeight:700,height:"100%",alignItems:"center",display:"flex",flexDirection:"column",gap:5}}>
+                    {getChat}
+                </View>
+                {/* <TextInput style={estilo.styleModal.styleEntry}/> */}
+            </ScrollView>
+            <View  style = {{display:"flex",flexDirection:"row",justifyContent:"center"}}>
+                {/* <Boton text="Salir" onPress={() =>setDialog(true)} style={estilo.styleModal.styleBoton}/> */}
+                <Boton text={getCamText} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
+                <Boton text={">"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
+            </View>
+            {getCamDialog
+            ? <TakeImage picture={Pic}/>
+            :<></>}
+            <Modal visible = {getDialog}>
+                <View style = {estilo.dialog}>
+                    <View>
+                        <Text style={estilo.dialog.text}>Desea guardar?</Text>
+                    </View>
+                    <View style={{display:'flex',justifyContent:'center',alignItems:'center'}}>
+                        <Text style={estilo.dialog.text}>Nombre del archivo</Text>
+                        <TextInput style={estilo.dialog.textInput} placeholder = {idEntry} onChangeText={(val) => setName(val)}></TextInput>
+                    </View>
+                    <View style = {estilo.dialog.butonCont}>
+                        <Boton text="Aceptar" onPress={Guardar} style = {estilo.dialog.buton}/>
+                        <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
+                    </View>
+                </View>
+            </Modal>
+        </View>
+    )
+}
