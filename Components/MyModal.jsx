@@ -94,20 +94,20 @@ export function MyModal({idEntry}){
             FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
             .then((res) => {
                 let arr = JSON.parse(res)
-                setChatText(arr)
                 let count = 0;
                 let chat =[]
-                setCount(getCount+1)
                 arr.map((item,index) =>{
                     if(item.startsWith("|~|")){
                         // chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
                         chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
                         count++
                     } else{
-                        chat.push(<TextInput value={item} key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>)
+                        chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
                     }
                     console.log("Añadido item",index)
                 })
+                setCount(getCount+1)
+                setChatText(arr)
                 setCount(count)
                 setChatCount(chat.length)
                 setChat(chat)
@@ -131,11 +131,11 @@ export function MyModal({idEntry}){
         })
         return () => backhandler.remove()
     },[])
-    function handleText(text,val){
+    function handleText(text,index){
         let chatText = [...getChatText]
-        chatText[val] = text
+        chatText[index] = text
         setChatText(chatText)
-        console.log(val,text)
+        console.log(index,text)
         // }
     }
     
@@ -162,7 +162,7 @@ export function MyModal({idEntry}){
             setChat([...getChat,
                 // <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
                 <Picture ky = {getChatCount+1} key={getChatCount+1} src={img} Delete={Delete}/>,
-                <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
+                <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{getChatText[getChatCount+2]}</TextInput>
             ])
             setChatCount(getChatCount + 2)
         })
@@ -186,8 +186,9 @@ export function MyModal({idEntry}){
     }
     // Enviar mensaje y agregar nuevo espacio
     function AddChat(){
+        let count = getChatCount;
+        setChat([...getChat,<TextInput ref={assignRef(getChatCount)} key={count+1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>])
         setChatCount(getChatCount + 1)
-        setChat([...getChat,<TextInput ref={assignRef(getChatCount)} key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>])
     }
     return(
         <View style = {estilo.styleModal}>
