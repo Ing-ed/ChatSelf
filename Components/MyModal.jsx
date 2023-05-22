@@ -22,16 +22,20 @@ export function MyModal({idEntry}){
     let {showModal,cantEntries, modal} = useContext(Contexto)
     let RTref = useRef(null)
     let chatRef = useRef([])
+    let chatText = []
 
+
+    //usar las referencias para guardar los cambios
 
     function Guardar(){
         // console.log(getChatText)
         let aa = ""
-        getChatText.map((chat) => {
+        console.log("Chat",getChatText)
+        chatText.map((chat) => {
             aa += chat + "|~|"
         })
         setText("aa",aa)
-        console.log(JSON.stringify(getChatText))
+        console.log("mmm",JSON.stringify(getChatText))
         let name =""
         if(getName === ""){
             name = idEntry
@@ -74,6 +78,7 @@ export function MyModal({idEntry}){
                 })
                 console.log(arr)
                 setChatText(arr)
+                chatText = arr;
                 FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name.trim()}`,JSON.stringify(getChatText))
                 .then(() => 
                 {
@@ -97,6 +102,7 @@ export function MyModal({idEntry}){
                 let count = 0;
                 let chat =[]
                 arr.map((item,index) =>{
+                    // assignRef(index)
                     if(item.startsWith("|~|")){
                         // chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
                         chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
@@ -108,6 +114,7 @@ export function MyModal({idEntry}){
                 })
                 setCount(getCount+1)
                 setChatText(arr)
+                chatText = arr
                 setCount(count)
                 setChatCount(chat.length)
                 setChat(chat)
@@ -116,10 +123,10 @@ export function MyModal({idEntry}){
             })
             .catch((e) => setFile("se produjo un error al leer el archivo"))
         } else {
-            setChatCount(0)
             setChat([...getChat,
-            <TextInput key={getChatCount} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
+                <TextInput key={0} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
             ])
+            setChatCount(getChatCount+1)
         }
         let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
             if(getDialog){
@@ -132,20 +139,13 @@ export function MyModal({idEntry}){
         return () => backhandler.remove()
     },[])
     function handleText(text,index){
-        let chatText = [...getChatText]
-        chatText[index] = text
+        chatText.splice(index,1,text)
         setChatText(chatText)
-        console.log(index,text)
-        // }
+        console.log(chatText)
     }
     
     // asigna referencias a cada mensaje
     // para saber cual es el que se esta modificando
-    function assignRef(index){
-        return function(ref){
-            chatRef.current[index] = ref
-        }
-    }
     // Agregar picture al chat
     function Pic(val){
         console.log(getCount)
@@ -158,6 +158,7 @@ export function MyModal({idEntry}){
             chat.push(`|~|img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`)
             setCount(getCount+1)
             setChatText(chat)
+            chatText = chat
             // console.log(getChatText)
             setChat([...getChat,
                 // <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
@@ -170,14 +171,16 @@ export function MyModal({idEntry}){
     }
     //borrar picture seleccionada
     function Delete(ref){
-        console.log("borrando item -> ",ref)
-        let chat = [...getChatText]
-        chat.splice(ref,1)
-        setCount(getCount-1)
-        setChatText(chat)
-        chat = [...getChat]
-        chat.splice(ref,1)
-        setChat(chat)
+        console.log(chatText[ref])
+        // console.log("borrando item -> ",ref)
+        // let chat = [...getChatText]
+        // chat.splice(ref,1)
+        // setCount(getCount-1)
+        // setChatText(chat)
+        // chatText = chat
+        // chat = [...getChat]
+        // chat.splice(ref,1)
+        // setChat(chat)
     }
     // Mostrar la camara
     function Cam(){
@@ -185,9 +188,18 @@ export function MyModal({idEntry}){
         setCamText(getCamText === "Foto"? "Cerrar":"Foto")
     }
     // Enviar mensaje y agregar nuevo espacio
+    useEffect(() =>{
+        console.log("useEffect",chatText)
+    },[chatText])
     function AddChat(){
         let count = getChatCount;
-        setChat([...getChat,<TextInput ref={assignRef(getChatCount)} key={count+1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>])
+        let chat = [...getChatText]
+        chat.push("")
+        setChatText(chat)
+        chatText = chat
+        console.log(count,count+1)
+        console.log("chat",chat.length,"cuenta",getChatText.length,"count",count)
+        setChat([...getChat,<TextInput key={count+1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{chat[chat.length]}</TextInput>])
         setChatCount(getChatCount + 1)
     }
     return(
