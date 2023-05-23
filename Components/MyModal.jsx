@@ -90,7 +90,13 @@ export function MyModal({idEntry}){
         })
     }
     // useEffect(() =>{
-    //     console.log("chatTextUseEff",getCount)
+    //     getChatText.map((item,index) =>{
+    //         if(item.startsWith("|~|")){
+    //             chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
+    //             count++
+    //         } else{
+    //             chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
+    //         }
     // },[getCount])
 
     useEffect(() =>{        
@@ -144,9 +150,6 @@ export function MyModal({idEntry}){
         console.log(chatText)
     }
     
-    // asigna referencias a cada mensaje
-    // para saber cual es el que se esta modificando
-    // Agregar picture al chat
     function Pic(val){
         console.log(getCount)
         let img = `${FileSystem.documentDirectory}img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`
@@ -158,7 +161,8 @@ export function MyModal({idEntry}){
             chat.push(`|~|img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`)
             setCount(getCount+1)
             setChatText(chat)
-            chatText = chat
+            // chatText = chat
+            console.log("imagen encontrada")
             // console.log(getChatText)
             setChat([...getChat,
                 // <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
@@ -171,16 +175,15 @@ export function MyModal({idEntry}){
     }
     //borrar picture seleccionada
     function Delete(ref){
-        console.log(chatText[ref])
-        // console.log("borrando item -> ",ref)
-        // let chat = [...getChatText]
-        // chat.splice(ref,1)
-        // setCount(getCount-1)
-        // setChatText(chat)
-        // chatText = chat
-        // chat = [...getChat]
-        // chat.splice(ref,1)
-        // setChat(chat)
+        let file = chatText[ref]
+        console.log(file)
+        FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("CCC")).catch((e) => console.log(e))
+        setChat(chat => chat.filter((item,index) =>index !== ref))
+        setChatText(chat => chat.filter((item,index) => index !== ref))
+        chatText.splice(ref,1)
+        // FileSystem.deleteAsync(`${FileSystem.documentDirectory}${chatText[ref].trim().replace("|~|","")}${getCount}`)
+        
+        
     }
     // Mostrar la camara
     function Cam(){
@@ -213,7 +216,7 @@ export function MyModal({idEntry}){
             <View  style = {{display:"flex",flexDirection:"row",justifyContent:"center"}}>
                 {/* <Boton text="Salir" onPress={() =>setDialog(true)} style={estilo.styleModal.styleBoton}/> */}
                 <Boton text={getCamText} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
-                <Boton text={">"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
+                <Boton text={"+"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
             </View>
             {getCamDialog
             ? <TakeImage picture={Pic}/>

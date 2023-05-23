@@ -2,10 +2,15 @@
   "expo": {
     "name": "ChatSelf",
     "slug": "ChatSelf",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "assetBundlePatterns": [
       "**/*"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "18d86923-a912-4f19-a945-7e02f0ede0f7"
+      }
+    }
   },
   "name": "ChatSelf"
 }

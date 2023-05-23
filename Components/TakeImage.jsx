@@ -3,6 +3,7 @@ import { PermissionsAndroid, TextInput, TouchableOpacity,Text, Image, View, Toas
 import  {Camera } from 'expo-camera'
 import { estilo } from "./estilo";
 import { Boton } from "./Boton";
+import { camStyle } from "./camStyle"
 
 export function TakeImage({picture}){
     // CONTENIDO DEL ARCHIVO
@@ -26,9 +27,10 @@ export function TakeImage({picture}){
 
     return(
         <View>
-            <Camera ref={camRef} type={Camera.Constants.Type.back} style = {{width:480,height:640,display:"flex"}}/>
             <View style={{display:"flex",flexDirection:"row",justifyContent:"center"}}>
-                <Boton text={"capturar"} style={estilo.styleModal.styleBoton} onPress={Foto}/>
+                <Camera ref={camRef} type={Camera.Constants.Type.back} style = {camStyle.camPrev}>
+                    <Boton text={"capturar"} style={estilo.styleModal.styleBoton} onPress={Foto}/>
+                </Camera>
             </View>
         </View>
     )        

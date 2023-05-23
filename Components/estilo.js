@@ -41,7 +41,7 @@ export let estilo = StyleSheet.create({
         margin:5,
         marginVertical:35,
         paddingTop:10,
-        backgroundColor:'rgba(52,52,52,0.5)',
+        backgroundColor:'rgba(0,0,0,0.35)',
         height:altoWin -100,
         width:anchowin -10,
         borderRadius:10,
