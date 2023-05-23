@@ -9,8 +9,7 @@ import { Picture } from "./Picture"
 
 export function MyModal({idEntry}){             
     // idEntry es el nombre del archivo que vamos a abrir
-    let [getText,setText] = useState([])        //contenido del texto que vamos a guardar
-    let [getFile,setFile] = useState("")        //contenido del archivo que vamos a abrir
+    let [getText,setText] = useState("")        //contenido del texto que vamos a guardar
     let [getName,setName] = useState("")        //nombre del archivo que vamos a guardar
     let [getCount,setCount] = useState(0)
     let [getChat,setChat] = useState([])
@@ -18,10 +17,8 @@ export function MyModal({idEntry}){
     let [getChatCount,setChatCount] = useState(0)
     let [getDialog,setDialog] = useState(false)
     let [getCamDialog,setCamDialog] = useState(false)
-    let [getCamText,setCamText] = useState("Foto")
-    let {showModal,cantEntries, modal} = useContext(Contexto)
-    let RTref = useRef(null)
-    let chatRef = useRef([])
+    let [getCamText,setCamText] = useState("F")
+    let {showModal} = useContext(Contexto)
     let chatText = []
 
 
@@ -105,6 +102,7 @@ export function MyModal({idEntry}){
             FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
             .then((res) => {
                 let arr = JSON.parse(res)
+                console.log(arr)
                 let count = 0;
                 let chat =[]
                 arr.map((item,index) =>{
@@ -128,12 +126,7 @@ export function MyModal({idEntry}){
                 // console.log(JSON.parse(res))
             })
             .catch((e) => setFile("se produjo un error al leer el archivo"))
-        } else {
-            setChat([...getChat,
-                <TextInput key={0} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}/>
-            ])
-            setChatCount(getChatCount+1)
-        }
+        } 
         let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
             if(getDialog){
                 setDialog(0)
@@ -165,46 +158,45 @@ export function MyModal({idEntry}){
             console.log("imagen encontrada")
             // console.log(getChatText)
             setChat([...getChat,
-                // <Image key={getChatCount+1} style={{width:400,height:800}} source={{uri:img}}/>,
-                <Picture ky = {getChatCount+1} key={getChatCount+1} src={img} Delete={Delete}/>,
-                <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{getChatText[getChatCount+2]}</TextInput>
+                <Picture ky = {getChatCount+1} key={getChatCount+1} src={img} Delete={Delete}/>
             ])
             setChatCount(getChatCount + 2)
             setCamDialog(0)
-        })
-        .catch((e) => console.log(e))
+        }).catch((e) => console.log(e))
+
     }
     //borrar picture seleccionada
     function Delete(ref){
         let file = chatText[ref]
         console.log(file)
-        FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("CCC")).catch((e) => console.log(e))
+        FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("se borro", getChatText[ref])).catch((e) => console.log(e))
         setChat(chat => chat.filter((item,index) =>index !== ref))
         setChatText(chat => chat.filter((item,index) => index !== ref))
         chatText.splice(ref,1)
-        // FileSystem.deleteAsync(`${FileSystem.documentDirectory}${chatText[ref].trim().replace("|~|","")}${getCount}`)
+        setCount(getCount+1)
         
         
     }
     // Mostrar la camara
     function Cam(){
         setCamDialog(1-getCamDialog)
-        setCamText(getCamText === "Foto"? "Cerrar":"Foto")
+        setCamText(getCamText === "F"? "X":"F")
     }
     // Enviar mensaje y agregar nuevo espacio
-    useEffect(() =>{
-        console.log("useEffect",chatText)
-    },[chatText])
+    // useEffect(() =>{
+    //     console.log("useEffect",chatText)
+    // },[chatText])
+    function handleInput(text){
+        setText(text)
+    }
     function AddChat(){
-        let count = getChatCount;
-        let chat = [...getChatText]
-        chat.push("")
-        setChatText(chat)
-        chatText = chat
-        console.log(count,count+1)
-        console.log("chat",chat.length,"cuenta",getChatText.length,"count",count)
-        setChat([...getChat,<TextInput key={count+1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{chat[chat.length]}</TextInput>])
-        setChatCount(getChatCount + 1)
+        if(getText !== ""){
+            console.log(getText)
+            setChatText([...getChatText,getText])
+            setChat([...getChat,<TextInput key={getChatCount + 1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{getText}</TextInput>])
+            setChatCount(getChatCount + 1)
+            setText("")
+        }
     }
     return(
         <View style = {estilo.styleModal}>
@@ -216,6 +208,7 @@ export function MyModal({idEntry}){
             </ScrollView>
             <View  style = {{display:"flex",flexDirection:"row",justifyContent:"center"}}>
                 {/* <Boton text="Salir" onPress={() =>setDialog(true)} style={estilo.styleModal.styleBoton}/> */}
+                <TextInput multiline onChangeText={handleInput} style={{width:240,height:40, paddingHorizontal:10, alignSelf:'center',backgroundColor:"#DDD",borderRadius:5,marginHorizontal:3}} value={getText}/>
                 <Boton text={getCamText} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
                 <Boton text={"+"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
             </View>
