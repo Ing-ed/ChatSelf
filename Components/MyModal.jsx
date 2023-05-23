@@ -170,6 +170,7 @@ export function MyModal({idEntry}){
                 <TextInput key={getChatCount+2} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{getChatText[getChatCount+2]}</TextInput>
             ])
             setChatCount(getChatCount + 2)
+            setCamDialog(0)
         })
         .catch((e) => console.log(e))
     }
