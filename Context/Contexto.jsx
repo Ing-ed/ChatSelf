@@ -21,7 +21,7 @@ export function ContProvider({children}) {
         if(!getModal){
             FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
             .then((res) => {
-                console.log(FileSystem.documentDirectory, res)
+                // console.log(FileSystem.documentDirectory, res)
                 let arr = res.filter((item) => item.endsWith(".txt"))
                 setCantEntries(arr.length)
                 setEntries(arr)

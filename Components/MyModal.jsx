@@ -144,8 +144,9 @@ export function MyModal({idEntry}){
     }
     
     function Pic(val){
-        console.log(getCount)
+        console.log(getCount,val)
         let img = `${FileSystem.documentDirectory}img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`
+        console.log(img)
         FileSystem.moveAsync({
             from:val,
             to:img
@@ -182,10 +183,7 @@ export function MyModal({idEntry}){
         setCamDialog(1-getCamDialog)
         setCamText(getCamText === "F"? "X":"F")
     }
-    // Enviar mensaje y agregar nuevo espacio
-    // useEffect(() =>{
-    //     console.log("useEffect",chatText)
-    // },[chatText])
+    
     function handleInput(text){
         setText(text)
     }
