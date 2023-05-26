@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "cameraview": "file:./cameraview",
+    "eas-cli": "^3.13.2",
     "expo": "~48.0.15",
     "expo-camera": "~13.2.1",
     "expo-cli": "^6.3.7",

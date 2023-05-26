@@ -25,27 +25,35 @@ export function MyModal({idEntry}){
     //usar las referencias para guardar los cambios
 
     function Guardar(){
-        // console.log(getChatText)
-        let aa = ""
-        console.log("Chat",getChatText)
-        chatText.map((chat) => {
-            aa += chat + "|~|"
-        })
-        setText("aa",aa)
-        console.log("mmm",JSON.stringify(getChatText))
+        // nombre del archivo
         let name =""
         if(getName === ""){
             name = idEntry
             ToastAndroid.show("Ingrese un nombre",ToastAndroid.SHORT)
             return 
         } else if(!getName.endsWith(".txt")){
-            name = `${getName}.txt`
+            name = `${getName.trim()}.txt`
             // console.log(name)
         }
         else{
-            name = getName
+            name = getName.trim()
             // console.log("aca")
         }
+        // Cambio de nombre a imagenes
+        let arr = getChatText
+        console.log("Name",name)
+        arr.map((item,index) =>{
+            if(item.startsWith("|~|")){
+                FileSystem.moveAsync({
+                    from:`${item.replace("|~|","")}`,
+                    to:`${FileSystem.documentDirectory}img_${name.replace(".txt","")}${index}.jpg`
+                }).then(() => console.log("cambiado nombre"))
+                .catch((e) =>console.log(e))
+                arr[index] = `|~|img_${name.replace(".txt","")}${index}.jpg`
+                console.log(arr)
+            }
+        })
+        setChatText(arr)
         FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
         .then((res) =>{
             if(res.includes(name))
@@ -61,20 +69,7 @@ export function MyModal({idEntry}){
                 })
                 .catch(() => ToastAndroid.show("Error al guardar",ToastAndroid.SHORT))
             } else {
-                let arr = getChatText
-                arr.map((item,index) =>{
-                    if(item.startsWith("|~|")){
-                        FileSystem.moveAsync({
-                            from:`${FileSystem.documentDirectory}${item.replace("|~|","")}`,
-                            to:`${FileSystem.documentDirectory}${item.replace("img_","img_"+name.replace(".txt","")).replace("|~|","")}`
-                        }).then(() => console.log("cambiado nombre"))
-                        .catch((e) =>console.log(e))
-                        arr[index] = `${item.replace("img_","img_"+name.replace(".txt",""))}`
-                        console.log(arr)
-                    }
-                })
                 console.log(arr)
-                setChatText(arr)
                 chatText = arr;
                 FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name.trim()}`,JSON.stringify(getChatText))
                 .then(() => 
@@ -86,15 +81,6 @@ export function MyModal({idEntry}){
             }
         })
     }
-    // useEffect(() =>{
-    //     getChatText.map((item,index) =>{
-    //         if(item.startsWith("|~|")){
-    //             chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
-    //             count++
-    //         } else{
-    //             chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
-    //         }
-    // },[getCount])
 
     useEffect(() =>{        
         if(idEntry != ""){
@@ -102,13 +88,14 @@ export function MyModal({idEntry}){
             FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
             .then((res) => {
                 let arr = JSON.parse(res)
-                console.log(arr)
+                console.log(res)
                 let count = 0;
                 let chat =[]
                 arr.map((item,index) =>{
                     // assignRef(index)
                     if(item.startsWith("|~|")){
-                        // chat.push(<Image key={count} style={{width:400,height:800}} source={{uri:`${FileSystem.documentDirectory}${item.replace("|~|","")}`}}/>)
+                        FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
+                        console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
                         chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
                         count++
                     } else{
@@ -122,8 +109,6 @@ export function MyModal({idEntry}){
                 setCount(count)
                 setChatCount(chat.length)
                 setChat(chat)
-                // console.log(getChatCount)
-                // console.log(JSON.parse(res))
             })
             .catch((e) => setFile("se produjo un error al leer el archivo"))
         } 
@@ -137,6 +122,7 @@ export function MyModal({idEntry}){
         })
         return () => backhandler.remove()
     },[])
+
     function handleText(text,index){
         chatText.splice(index,1,text)
         setChatText(chatText)
@@ -145,26 +131,19 @@ export function MyModal({idEntry}){
     
     function Pic(val){
         console.log(getCount,val)
-        let img = `${FileSystem.documentDirectory}img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`
-        console.log(img)
-        FileSystem.moveAsync({
-            from:val,
-            to:img
-        }).then(()=>{
-            let chat = [...getChatText]
-            chat.push(`|~|img_${idEntry.trim().replace(".txt","")}${getCount}.jpg`)
-            setCount(getCount+1)
-            setChatText(chat)
-            // chatText = chat
-            console.log("imagen encontrada")
-            // console.log(getChatText)
-            setChat([...getChat,
-                <Picture ky = {getChatCount+1} key={getChatCount+1} src={img} Delete={Delete}/>
-            ])
-            setChatCount(getChatCount + 2)
-            setCamDialog(0)
-        }).catch((e) => console.log(e))
-
+        //MOVEaSYNC
+        let chat = [...getChatText]
+        chat.push(`|~|${val}`)
+        setCount(getCount+1)
+        setChatText(chat)
+        // chatText = chat
+        console.log("imagen encontrada")
+        // console.log(getChatText)
+        setChat([...getChat,
+            <Picture ky = {getChatCount+1} key={getChatCount+1} src={val} Delete={Delete}/>
+        ])
+        setChatCount(getChatCount + 2)
+        setCamDialog(0)
     }
     //borrar picture seleccionada
     function Delete(ref){
@@ -174,9 +153,7 @@ export function MyModal({idEntry}){
         setChat(chat => chat.filter((item,index) =>index !== ref))
         setChatText(chat => chat.filter((item,index) => index !== ref))
         chatText.splice(ref,1)
-        setCount(getCount+1)
-        
-        
+        setCount(getCount-1)       
     }
     // Mostrar la camara
     function Cam(){

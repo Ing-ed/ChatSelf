@@ -1,7 +1,6 @@
 import { Image, TouchableOpacity, Alert } from "react-native";
 
 export function Picture({src,Delete,ky}){
-    console.log(Delete)
     function dialog(){
         Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
             {

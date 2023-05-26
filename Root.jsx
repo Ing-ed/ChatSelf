@@ -24,7 +24,6 @@ export  function Root(){
         <View style ={estilo.view}>
             <ScrollView>
                 {entradas}
-                {/* <Input/> */}
             </ScrollView>
         {modal > 0 ? <MyModal idEntry={file}/>: <Input/>}
         </View>
