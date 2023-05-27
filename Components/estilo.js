@@ -129,5 +129,42 @@ export let estilo = StyleSheet.create({
         shadowOffset:{width:10,height:0},
         shadowOpacity:1,
         elevation:20
+    },
+    
+    camPrev:{
+        position:"relative",
+        width:anchowin,
+        height:alto,
+        botonFoto:{
+            color:"#323232",
+            width:ancho*0.16,
+            height:ancho*0.16,
+            borderRadius:ancho*0.08,
+            backgroundColor:"#DDD",
+            margin:3,
+            position:"absolute",
+            bottom:altoWin*0.05,
+            alignSelf:"center",
+            alignItems:"center",
+            textAlignVertical:"center",
+            font:{
+                fontSize:50
+            }
+        },
+        botonCerrar:{
+            color:"#323232",
+            position:"absolute",
+            top:altoWin*0.05,
+            right:3,
+            width:ancho*0.16,
+            height:ancho*0.16,
+            borderRadius:ancho*0.08,
+            backgroundColor:"#DDD",
+            margin:3,
+            alignItems:"center",
+            font:{
+                fontSize:50
+            },
+        }
     }
 })

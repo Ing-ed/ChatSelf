@@ -24,12 +24,16 @@ export function TakeImage({picture}){
         })
         .catch((e) => console.log("error"))
     }
+    function quit(){
+        picture("#/")
+    }
 
     return(
         <View>
-            <View style={{display:"flex",flexDirection:"row",justifyContent:"center"}}>
-                <Camera ref={camRef} type={Camera.Constants.Type.back} style = {camStyle.camPrev}>
-                    <Boton text={"capturar"} style={estilo.styleModal.styleBoton} onPress={Foto}/>
+            <View style={{display:"flex",flexDirection:"row",justifyContent:"center", alignItems:"center"}}>
+                <Camera ref={camRef} type={Camera.Constants.Type.back} style = {estilo.camPrev}>
+                    <Boton text={"X"} style={estilo.camPrev.botonCerrar} onPress={quit}/>
+                    <Boton text={"O"} style={estilo.camPrev.botonFoto} onPress={Foto}/>
                 </Camera>
             </View>
         </View>

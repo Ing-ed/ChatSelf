@@ -130,19 +130,20 @@ export function MyModal({idEntry}){
     }
     
     function Pic(val){
-        console.log(getCount,val)
-        //MOVEaSYNC
-        let chat = [...getChatText]
-        chat.push(`|~|${val}`)
-        setCount(getCount+1)
-        setChatText(chat)
-        // chatText = chat
-        console.log("imagen encontrada")
-        // console.log(getChatText)
-        setChat([...getChat,
-            <Picture ky = {getChatCount+1} key={getChatCount+1} src={val} Delete={Delete}/>
-        ])
-        setChatCount(getChatCount + 2)
+        if(val !== "#/"){
+            console.log(getCount,val)
+            let chat = [...getChatText]
+            chat.push(`|~|${val}`)
+            setCount(getCount+1)
+            setChatText(chat)
+            // chatText = chat
+            console.log("imagen encontrada")
+            // console.log(getChatText)
+            setChat([...getChat,
+                <Picture ky = {getChatCount+1} key={getChatCount+1} src={val} Delete={Delete}/>
+            ])
+            setChatCount(getChatCount + 2)
+        }
         setCamDialog(0)
     }
     //borrar picture seleccionada
