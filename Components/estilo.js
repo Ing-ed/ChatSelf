@@ -1,7 +1,7 @@
-import { StyleSheet, Dimensions } from "react-native"
-let alto = Dimensions.get('screen').height
+import { StyleSheet, Dimensions, StatusBar } from "react-native"
+let alto = Dimensions.get('screen').height - StatusBar.currentHeight;
 let ancho = Dimensions.get('screen').width
-let altoWin = Dimensions.get("window").height
+let altoWin = Dimensions.get("window").height - StatusBar.currentHeight;
 let anchowin = Dimensions.get('window').width
 
 export let estilo = StyleSheet.create({

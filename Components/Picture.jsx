@@ -1,5 +1,5 @@
-import { Image, TouchableOpacity, Alert, Dimensions } from "react-native";
-let alto = Dimensions.get('screen').height
+import { Image, TouchableOpacity, Alert, Dimensions, StatusBar } from "react-native";
+let alto = Dimensions.get('screen').height - StatusBar.currentHeight;
 let ancho = Dimensions.get('screen').width
 
 export function Picture({src,Delete,ky}){
