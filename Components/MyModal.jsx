@@ -1,4 +1,4 @@
-import { Text, TextInput, Image, View, ScrollView,BackHandler,  ToastAndroid, Modal } from "react-native"
+import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, KeyboardAvoidingView } from "react-native"
 import { useContext, useEffect, useState, useRef } from "react"
 import { estilo } from "./estilo"
 import { Contexto } from "../Context/Contexto"
@@ -17,7 +17,6 @@ export function MyModal({idEntry}){
     let [getChatCount,setChatCount] = useState(0)
     let [getDialog,setDialog] = useState(false)
     let [getCamDialog,setCamDialog] = useState(false)
-    let [getCamText,setCamText] = useState("F")
     let {showModal} = useContext(Contexto)
     let chatText = []
 
@@ -159,7 +158,6 @@ export function MyModal({idEntry}){
     // Mostrar la camara
     function Cam(){
         setCamDialog(1-getCamDialog)
-        setCamText(getCamText === "F"? "X":"F")
     }
     
     function handleInput(text){
@@ -175,7 +173,7 @@ export function MyModal({idEntry}){
         }
     }
     return(
-        <View style = {estilo.styleModal}>
+        <KeyboardAvoidingView style = {estilo.styleModal} behavior={"height"}>
             <ScrollView centerContent={true}>  
                 <View style = {{minHeight:700,height:"100%",alignItems:"center",display:"flex",flexDirection:"column",gap:5}}>
                     {getChat}
@@ -184,9 +182,11 @@ export function MyModal({idEntry}){
             </ScrollView>
             <View  style = {{display:"flex",flexDirection:"row",justifyContent:"center"}}>
                 {/* <Boton text="Salir" onPress={() =>setDialog(true)} style={estilo.styleModal.styleBoton}/> */}
+                {/* <KeyboardAvoidingView style={{flex:1}} behavior="padding"> */}
                 <TextInput multiline onChangeText={handleInput} style={{width:240,height:40, paddingHorizontal:10, alignSelf:'center',backgroundColor:"#DDD",borderRadius:5,marginHorizontal:3}} value={getText}/>
-                <Boton text={getCamText} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
+                <Boton text={"F"} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
                 <Boton text={"+"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
+                {/* </KeyboardAvoidingView>                 */}
             </View>
             {getCamDialog
             ? <TakeImage picture={Pic}/>
@@ -206,6 +206,6 @@ export function MyModal({idEntry}){
                     </View>
                 </View>
             </Modal>
-        </View>
+        </KeyboardAvoidingView>
     )
 }

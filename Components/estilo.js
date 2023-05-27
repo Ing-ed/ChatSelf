@@ -6,7 +6,7 @@ let anchowin = Dimensions.get('window').width
 
 export let estilo = StyleSheet.create({
     view:{
-        height:altoWin,
+        height:alto,
         paddingVertical:20,
         paddingTop:50,
         width:ancho,
@@ -16,23 +16,22 @@ export let estilo = StyleSheet.create({
     },
 
     entry:{
-        borderRadius:20,
+        borderRadius:5,
         margin:10,
         marginVertical:10,
-        height:100,
+        height:alto*0.08,
         textAlign:'center',
         textAlignVertical:'center',
         backgroundColor:'#AFAFAF',
+        elevation: 15,
+        padding:20,
+        shadowOpacity: 1,
+        shadowRadius: 10.0,
         shadowColor: "#000",
         shadowOffset: {
             width: 10,
             height: 0,
         },
-        shadowOpacity: 1,
-        shadowRadius: 10.0,
-
-        elevation: 15,
-        padding:20
     },
 
     styleModal:{
@@ -112,9 +111,9 @@ export let estilo = StyleSheet.create({
     },
 
     button:{
-        width:100,
-        height:100,
-        marginBottom:0,
+        width:ancho*0.2,
+        height:ancho*0.2,
+        marginBottom:altoWin*0.05,
         marginEnd:10,
         display:'flex',
         justifyContent:'center',
