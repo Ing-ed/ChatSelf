@@ -1,14 +1,17 @@
-import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, KeyboardAvoidingView } from "react-native"
+import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, KeyboardAvoidingView} from "react-native"
+// import Share from 'react-native-share'
 import { useContext, useEffect, useState, useRef } from "react"
 import { estilo } from "./estilo"
 import { Contexto } from "../Context/Contexto"
 import { Boton } from "./Boton"
 import * as FileSystem from 'expo-file-system'
+import * as Sharing from 'expo-sharing'
 import { TakeImage } from "./TakeImage"
 import { Picture } from "./Picture"
 
 export function MyModal({idEntry}){             
     // idEntry es el nombre del archivo que vamos a abrir
+    // console.log(Share)
     let [getText,setText] = useState("")        //contenido del texto que vamos a guardar
     let [getName,setName] = useState("")        //nombre del archivo que vamos a guardar
     let [getCount,setCount] = useState(0)
@@ -147,13 +150,25 @@ export function MyModal({idEntry}){
     }
     //borrar picture seleccionada
     function Delete(ref){
-        let file = chatText[ref]
-        console.log(file)
-        FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("se borro", getChatText[ref])).catch((e) => console.log(e))
-        setChat(chat => chat.filter((item,index) =>index !== ref))
-        setChatText(chat => chat.filter((item,index) => index !== ref))
-        chatText.splice(ref,1)
-        setCount(getCount-1)       
+        Sharing.shareAsync(`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`)
+        .then((r) => console.log(r)).catch((e) => console.log(e))
+        // Share.open({type:'image/jpg',url:`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`}).then((r) => console.log(r)).catch((e) => console.log(e))
+        // console.log(ref,getChatText.at(ref))
+        // Share.share({message:`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`}).then((r) => {
+        //     console.log(r.action)
+        //     if(r.action === Share.sharedAction){
+        //         console.log("Compartido")
+        //     } else {
+        //         console.log("error")
+        //     }
+        // }).catch((e) => console.log(e))
+        // let file = chatText[ref]
+        // console.log(file)
+        // FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("se borro", getChatText[ref])).catch((e) => console.log(e))
+        // setChat(chat => chat.filter((item,index) =>index !== ref))
+        // setChatText(chat => chat.filter((item,index) => index !== ref))
+        // chatText.splice(ref,1)
+        // setCount(getCount-1)       
     }
     // Mostrar la camara
     function Cam(){

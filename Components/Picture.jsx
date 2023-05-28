@@ -17,7 +17,7 @@ export function Picture({src,Delete,ky}){
         ])
     }
     return(
-        <TouchableOpacity style={{width:ancho*0.92,height:alto*0.5}} /*onLongPress={dialog}*/>
+        <TouchableOpacity style={{width:ancho*0.92,height:alto*0.5}} onLongPress={dialog}>
         <Image 
             source={{uri:`${src}`}} 
             style={{width:"100%",height:"100%"}}
