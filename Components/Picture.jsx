@@ -2,12 +2,16 @@ import { Image, TouchableOpacity, Alert, Dimensions, StatusBar } from "react-nat
 let alto = Dimensions.get('screen').height - StatusBar.currentHeight;
 let ancho = Dimensions.get('screen').width
 
-export function Picture({src,Delete,ky}){
+export function Picture({src,Delete,Share,ky}){
     function dialog(){
         Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
+            // {
+            //     text:"Eliminar",
+            //     onPress:() => Delete(ky),
+            // },
             {
-                text:"aceptar",
-                onPress:() => Delete(ky),
+                text:"Compartir",
+                onPress:() => Share(ky)
             },
             {
                 text:"Cancelar",

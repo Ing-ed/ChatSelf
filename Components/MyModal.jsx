@@ -98,7 +98,7 @@ export function MyModal({idEntry}){
                     if(item.startsWith("|~|")){
                         FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
                         console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
-                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete}/>)
+                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete} Share={Share}/>)
                         count++
                     } else{
                         chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
@@ -136,39 +136,38 @@ export function MyModal({idEntry}){
             console.log(getCount,val)
             let chat = [...getChatText]
             chat.push(`|~|${val}`)
-            setCount(getCount+1)
             setChatText(chat)
+            chatText = chat
+            console.log(chatText)
+            setCount(getCount+1)
             // chatText = chat
-            console.log("imagen encontrada")
-            // console.log(getChatText)
+            console.log(getChatCount, getChatCount+1)
             setChat([...getChat,
-                <Picture ky = {getChatCount+1} key={getChatCount+1} src={val} Delete={Delete}/>
+                <Picture ky = {getChatCount} key={getChatCount+1} src={val} Delete={Delete} Share={Share}/>
             ])
-            setChatCount(getChatCount + 2)
+            setChatCount(getChatCount + 1)
         }
         setCamDialog(0)
     }
+    //compartir seleccion
+    function Share(ref){
+        let file = chatText.at(ref).replace("|~|","")
+        console.log(ref, file)//.replace("|~|",""))
+        if(!file.startsWith("file:///")){
+            file = `${FileSystem.documentDirectory}${file}`
+        } 
+        Sharing.shareAsync(file)
+        .then((r) => console.log(r)).catch((e) => console.log(e))
+    }
     //borrar picture seleccionada
     function Delete(ref){
-        Sharing.shareAsync(`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`)
-        .then((r) => console.log(r)).catch((e) => console.log(e))
-        // Share.open({type:'image/jpg',url:`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`}).then((r) => console.log(r)).catch((e) => console.log(e))
-        // console.log(ref,getChatText.at(ref))
-        // Share.share({message:`${FileSystem.documentDirectory}${getChatText.at(ref).replace("|~|","")}`}).then((r) => {
-        //     console.log(r.action)
-        //     if(r.action === Share.sharedAction){
-        //         console.log("Compartido")
-        //     } else {
-        //         console.log("error")
-        //     }
-        // }).catch((e) => console.log(e))
-        // let file = chatText[ref]
-        // console.log(file)
-        // FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("se borro", getChatText[ref])).catch((e) => console.log(e))
-        // setChat(chat => chat.filter((item,index) =>index !== ref))
-        // setChatText(chat => chat.filter((item,index) => index !== ref))
-        // chatText.splice(ref,1)
-        // setCount(getCount-1)       
+        let file = chatText[ref]
+        console.log(file)
+        FileSystem.deleteAsync(`${FileSystem.documentDirectory}${file.replace("|~|","")}`).then(() => console.log("se borro", getChatText[ref])).catch((e) => console.log(e))
+        setChat(chat => chat.filter((item,index) =>index !== ref))
+        setChatText(chat => chat.filter((item,index) => index !== ref))
+        chatText.splice(ref,1)
+        setCount(getCount-1)       
     }
     // Mostrar la camara
     function Cam(){
