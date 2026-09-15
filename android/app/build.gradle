@@ -113,13 +113,13 @@ android {
 
     compileSdkVersion rootProject.ext.compileSdkVersion
 
-    namespace "com.chatself"
+    namespace 'com.inged.chatSelf'
     defaultConfig {
-        applicationId "com.chatself"
+        applicationId 'com.inged.chatSelf'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.7"
     }
 
     splits {

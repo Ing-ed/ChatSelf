@@ -1,4 +1,4 @@
-package com.chatself;
+package com.inged.chatSelf;
 
 import android.os.Build;
 import android.os.Bundle;

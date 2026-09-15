@@ -1,4 +1,4 @@
-package com.chatself;
+package com.inged.chatSelf;
 
 import android.app.Application;
 import android.content.res.Configuration;
