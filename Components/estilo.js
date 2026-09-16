@@ -164,6 +164,23 @@ export let estilo = StyleSheet.create({
             font:{
                 fontSize:50
             },
+        },
+        botonGaleria:{
+            color:"#323232",
+            width:ancho*0.16,
+            height:ancho*0.16,
+            borderRadius:ancho*0.08,
+            backgroundColor:"#DDD",
+            margin:3,
+            position:"absolute",
+            bottom:altoWin*0.05,
+            right:3,
+            // alignSelf:"center",
+            alignItems:"center",
+            textAlignVertical:"center",
+            font:{
+                fontSize:50
+            }
         }
     }
 })
