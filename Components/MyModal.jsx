@@ -187,9 +187,9 @@ export function MyModal({idEntry}){
         }
     }
     return(
-        <KeyboardAvoidingView style = {estilo.styleModal} behavior={"height"}>
+        <KeyboardAvoidingView keyboardVerticalOffset={100} style = {estilo.styleModal}behavior={Platform.OS === "ios" ? "padding" : "height"}>
             <ScrollView centerContent={true}>  
-                <View style = {{minHeight:700,height:"100%",alignItems:"center",display:"flex",flexDirection:"column",gap:5}}>
+                <View style = {{flex:1,alignItems:"center",display:"flex",flexDirection:"column",gap:5}}>
                     {getChat}
                 </View>
                 {/* <TextInput style={estilo.styleModal.styleEntry}/> */}
@@ -199,7 +199,7 @@ export function MyModal({idEntry}){
                 {/* <KeyboardAvoidingView style={{flex:1}} behavior="padding"> */}
                 <TextInput multiline onChangeText={handleInput} style={{width:240,height:40, paddingHorizontal:10, alignSelf:'center',backgroundColor:"#DDD",borderRadius:5,marginHorizontal:3}} value={getText}/>
                 <Boton text={"📷"} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
-                <Boton text={"→"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
+                <Boton text={"➤"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
                 {/* </KeyboardAvoidingView>                 */}
             </View>
             {getCamDialog

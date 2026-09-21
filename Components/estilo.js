@@ -37,6 +37,7 @@ export let estilo = StyleSheet.create({
     styleModal:{
         position:'absolute',
         display:"flex",
+        flex: 1,
         margin:5,
         marginVertical:35,
         paddingTop:10,

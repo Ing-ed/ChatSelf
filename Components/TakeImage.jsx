@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { PermissionsAndroid, TextInput, TouchableOpacity,Text, Image, View, ToastAndroid } from "react-native";
+import { PermissionsAndroid, TextInput, TouchableOpacity,Text, Image, Alert, View, ToastAndroid } from "react-native";
 import  {Camera } from 'expo-camera'
 import { estilo } from "./estilo";
 import { Boton } from "./Boton";
@@ -10,32 +10,50 @@ export function TakeImage({picture}){
     // CONTENIDO DEL ARCHIVO
     let camRef = useRef(null)
     
-    useEffect(() => {
-        Camera.requestCameraPermissionsAsync()
-        .then((r) => console.log("Permisos"))
-        PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE)
-        PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE)
-        .then((r) => console.log("Permisos a storage"))
-    },[])
+   useEffect(() => {
+        (async () => {
+            // Expo maneja de forma segura las solicitudes de hardware desde aquí
+            await Camera.requestCameraPermissionsAsync();
+            await ImagePicker.requestMediaLibraryPermissionsAsync();
+        })();
+    }, [])
 
-    async function Galery(){
-        //chequeo de permisos
-        ToastAndroid.show("Entrando a galeria",ToastAndroid.SHORT);
-        const permissionRessult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if(!permissionRessult.granted){
-            ToastAndroid.show("Se requiere permiso de galeria",ToastAndroid.SHORT);
+    async function Galery() {
+    try {
+        ToastAndroid.show("1. Entrando a función", ToastAndroid.SHORT);
+        
+        // Diagnóstico de permisos
+        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        ToastAndroid.show(`2. Permiso concedido: ${permissionResult.granted}`, ToastAndroid.SHORT);
+        
+        if (!permissionResult.granted) {
+            Alert.alert("Permisos", "No se otorgaron los permisos de galería.");
             return;
         }
-        //Abrir la galeria
+        
+        ToastAndroid.show("3. Intentando abrir galería nativa...", ToastAndroid.SHORT);
+        
+        // Aquí es donde lo más probable es que se interrumpa en el APK
         const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes:ImagePicker.MediaTypeOptions.Images,
-            allowsEditing:true,
-            quality:1
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            quality: 1
         });
-        if(!result.canceled && result.assets && result.assets.length > 1){
-            picture(result.assets[0].uri);
-        } else if (!result.canceled && result.uri){
-            picture(result.uri);
+
+        ToastAndroid.show("4. Galería cerrada, procesando resultado", ToastAndroid.SHORT);
+
+        if (!result.canceled && result.assets && result.assets.length > 0) {
+            picture(result.assets[0].uri); 
+        } else {
+            Alert.alert("Cancelado", `Valores: ${JSON.stringify(result)}`);
+        }
+
+        } catch (error) {
+            // SI LA APP SE ROMPE, ESTO TE VA A MOSTRAR EL ERROR REAL EN PANTALLA
+            Alert.alert(
+                "ERROR CRÍTICO CAPTURADO", 
+                `Mensaje: ${error.message}\n\nStack: ${error.stack ? error.stack.substring(0, 150) : 'No stack'}`
+            );
         }
     }
 
