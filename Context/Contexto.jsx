@@ -1,5 +1,8 @@
 import { createContext, useState, useEffect } from "react";
+import {Alert, ToastAndroid} from 'react-native'
 import * as FileSystem from 'expo-file-system'
+
+import * as DocumentPicker from "expo-document-picker"
 
 export let Contexto = createContext()
 
@@ -9,13 +12,7 @@ export function ContProvider({children}) {
     let [getCantEntries,setCantEntries] = useState(0)
     let [getEntries, setEntries] = useState([])
     let [getFile,setFile] = useState("")
-    // function SelectFile(idEntry){
-    //     setFile(idEntry)
-    // }
-    function showModal(val,file=""){
-        setFile(file)
-        setModal(val)
-    }
+    
     
     useEffect(() =>{
         if(!getModal){
@@ -29,6 +26,127 @@ export function ContProvider({children}) {
             .catch((e) => console.log(e))
         }
     },[getModal])
+    
+    async function ImportFromUri(uri) {
+        try {
+            // Extraer nombre aproximado desde la URI o asignar uno genérico
+            const rawName = uri.split('/').pop() || "nota_importada.chs";
+            const cleanName = rawName
+                .replace(/\.chs$/i, '')
+                .replace(/\.json$/i, '')
+                .replace(/\s+/g, '_');
+
+            const content = await FileSystem.readAsStringAsync(uri, {
+                encoding: FileSystem.EncodingType.UTF8,
+            });
+
+            const arr = JSON.parse(content);
+            if (!Array.isArray(arr)) return;
+
+            let newChat = [];
+            for (let index = 0; index < arr.length; index++) {
+                if (typeof arr[index] === 'string' && arr[index].startsWith("|~|")) {
+                    const rawB64 = arr[index].replace("|~|", "").trim();
+                    const imageName = `img_${cleanName}_${index}.jpg`;
+                    const imagePath = `${FileSystem.documentDirectory}${imageName}`;
+
+                    await FileSystem.writeAsStringAsync(imagePath, rawB64, {
+                        encoding: FileSystem.EncodingType.Base64,
+                    });
+                    newChat.push(`|~|${imageName}`);
+                } else {
+                    newChat.push(arr[index]);
+                }
+            }
+
+            const noteName = `${cleanName}.txt`;
+            const path = `${FileSystem.documentDirectory}${noteName}`;
+            await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
+
+            // Actualizamos la lista de notas inmediatamente
+            setEntries((prev) => {
+                if (!prev.includes(noteName)) {
+                    const updated = [...prev, noteName];
+                    setCantEntries(updated.length);
+                    return updated;
+                }
+                return prev;
+            });
+
+            ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
+
+        } catch (error) {
+            Alert.alert("Error al abrir el archivo", `${error.message || error}`);
+        }
+    }
+
+    async function ImportJson(){
+        try{
+            // openFileDialog
+            const result = await DocumentPicker.getDocumentAsync({
+                type:'application/json',
+                copyToCacheDirectory: true
+            });
+            if(result.canceled){
+                return;
+            }
+            //obtener el nombre del documento
+            const selectedFile = (result.assets && result.assets.length > 0) 
+                ? result.assets[0] 
+                : result;
+
+            if (!selectedFile || !selectedFile.uri) {
+                Alert.alert("Error", "No se pudo obtener la ubicación del archivo seleccionado.");
+                return;
+            }
+            const fileName = selectedFile.name;
+            // leer el contenido
+            const content = await FileSystem.readAsStringAsync(selectedFile.uri, {
+                encoding: FileSystem.EncodingType.UTF8,
+            });
+            const arr = JSON.parse(content);
+            if(!Array.isArray(arr)){
+                Alert.alert("Error, el archivo no tiene un formato valido");
+                return;
+            }
+            let newChat = []
+            for(let index = 0; index < arr.length; index++){
+                if(arr[index].startsWith("|~|")){
+                    const rawB64 = arr[index].replace("|~|","");
+                    const imageName = `img_${fileName.replace(".chs","")}${index}.jpg`;
+                    const imagePath = `${FileSystem.documentDirectory}${imageName}`;
+                    await FileSystem.writeAsStringAsync(imagePath, rawB64, {
+                        encoding: FileSystem.EncodingType.Base64,
+                    });
+                    newChat.push(`|~|${imageName}`);
+                } else {
+                    newChat.push(arr[index]);
+                }
+            }
+            //guardar la nota reconstruida
+            const noteName = fileName.replace(".json",".txt").replace(/\s+/g, '_');
+            const path = `${FileSystem.documentDirectory}${noteName}`;
+            await FileSystem.writeAsStringAsync(path,JSON.stringify(newChat));
+            ToastAndroid.show("Nota importada con exito",ToastAndroid.SHORT);
+            setEntries((prevEntries) => {
+                if (!prevEntries.includes(noteName)) {
+                    const updatedList = [...prevEntries, noteName];
+                    setCantEntries(updatedList.length);
+                    return updatedList;
+                }
+                return prevEntries;
+            });
+        }catch(Err){
+            Alert.alert(`Ocurrio un problema: ${Err}` );
+        }
+    }
+
+
+    function showModal(val,file=""){
+        setFile(file)
+        setModal(val)
+    }
+    
 
 
     function Delete(item){
@@ -56,6 +174,8 @@ export function ContProvider({children}) {
             entries:getEntries,
             Delete:Delete,
             file:getFile,
+            ImportJson:ImportJson,
+            ImportFromUri:ImportFromUri
             }}>
             {children}
         </Contexto.Provider>

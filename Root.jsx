@@ -5,12 +5,27 @@ import { Entry } from "./Components/Entry";
 import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
 import { Input } from "./Components/Input"
+import * as Linking from "expo-linking"
 
 
 export  function Root(){
-    let {modal,entries,file} = useContext(Contexto)
+    let {modal,entries,file,ImportFromUri} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
+    useEffect(()=>{
+        //app estaba cerrada, se abre dessde el archivo
+        Linking.getInitialURL().then((url)=>{
+            if(url){
+                ImportFromUri(url);
+            }
+        });
+        // app en segundo plano
+        const subscripion = Linking.addEventListener('url',(e) =>{
+            ImportFromUri(e.url);
+        });
+        return ()=> subscripion.remove();
+    },[])
+
     useEffect(() => {
         // console.log("camboEntradas", entries.length)
         let arr = []

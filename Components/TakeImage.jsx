@@ -20,18 +20,15 @@ export function TakeImage({picture}){
 
     async function Galery() {
     try {
-        ToastAndroid.show("1. Entrando a función", ToastAndroid.SHORT);
         
         // Diagnóstico de permisos
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        ToastAndroid.show(`2. Permiso concedido: ${permissionResult.granted}`, ToastAndroid.SHORT);
         
         if (!permissionResult.granted) {
             Alert.alert("Permisos", "No se otorgaron los permisos de galería.");
             return;
         }
         
-        ToastAndroid.show("3. Intentando abrir galería nativa...", ToastAndroid.SHORT);
         
         // Aquí es donde lo más probable es que se interrumpa en el APK
         const result = await ImagePicker.launchImageLibraryAsync({

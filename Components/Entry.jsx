@@ -16,6 +16,7 @@ export function Entry({idEntry}){
     function abrir(){
         showModal(1,idEntry)
     }
+    
     function eliminar(){
         showModal(-1)
         Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
@@ -27,7 +28,7 @@ export function Entry({idEntry}){
                 text:"Cancelar",
                 onPress:() => console.log("cancel"),
                 style:"cancel"
-            }
+            },
         ])
         showModal(0)
     }

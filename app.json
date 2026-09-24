@@ -25,6 +25,29 @@
       "softwareKeyboardLayoutMode": "adjustResize", 
       "permissions": [
         "CAMERA"
+      ],
+      "intentFilters":[
+        {
+          "action":"VIEW",
+          "category":["DEFAULT","BROWSABLE"],
+          "data":[
+            {
+              "scheme":"content"
+            },
+            {
+              "scheme":"file"
+            },
+            {
+              "mimeType":"*/*"
+            },
+            {
+              "pathPattern":".~\\.chs"
+            },
+            {
+              "host":"*"
+            }
+          ]    
+        }
       ]
     }
   },

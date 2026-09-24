@@ -1,5 +1,6 @@
-import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, KeyboardAvoidingView} from "react-native"
+import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, Alert, Share, KeyboardAvoidingView} from "react-native"
 // import Share from 'react-native-share'
+import {Buffer} from 'buffer'
 import { useContext, useEffect, useState, useRef } from "react"
 import { estilo } from "./estilo"
 import { Contexto } from "../Context/Contexto"
@@ -16,6 +17,7 @@ export function MyModal({idEntry}){
     let [getName,setName] = useState("")        //nombre del archivo que vamos a guardar
     let [getCount,setCount] = useState(0)
     let [getChat,setChat] = useState([])
+    let [getShare,setShare] = useState([])
     let [getChatText,setChatText] = useState([])
     let [getChatCount,setChatCount] = useState(0)
     let [getDialog,setDialog] = useState(false)
@@ -24,8 +26,48 @@ export function MyModal({idEntry}){
     let chatText = []
 
 
+    useEffect(() =>{        
+        if(idEntry != ""){
+            setName(idEntry)
+            FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
+            .then((res) => {
+                let arr = JSON.parse(res)
+                console.log(res)
+                let count = 0;
+                let chat =[]
+                arr.map((item,index) =>{
+                    // assignRef(index)
+                    if(item.startsWith("|~|")){
+                        FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
+                        console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
+                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete} Share={ShareImage}/>)
+                        count++
+                    } else{
+                        chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
+                    }
+                    console.log("Añadido item",index)
+                })
+                setCount(getCount+1)
+                setChatText(arr)
+                chatText = arr
+                setCount(count)
+                setChatCount(chat.length)
+                setChat(chat)
+            })
+            .catch((e) => setFile("se produjo un error al leer el archivo"))
+        } 
+        let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
+            if(getDialog){
+                setDialog(0)
+            } else {
+                setDialog(true)
+            }
+            return true
+        })
+        return () => backhandler.remove()
+    },[])
+    
     //usar las referencias para guardar los cambios
-
     function Guardar(){
         // nombre del archivo
         let name =""
@@ -84,53 +126,67 @@ export function MyModal({idEntry}){
         })
     }
 
-    useEffect(() =>{        
-        if(idEntry != ""){
-            setName(idEntry)
-            FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
-            .then((res) => {
-                let arr = JSON.parse(res)
-                console.log(res)
-                let count = 0;
-                let chat =[]
-                arr.map((item,index) =>{
-                    // assignRef(index)
-                    if(item.startsWith("|~|")){
-                        FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
-                        console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
-                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete} Share={Share}/>)
-                        count++
-                    } else{
-                        chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
-                    }
-                    console.log("Añadido item",index)
-                })
-                setCount(getCount+1)
-                setChatText(arr)
-                chatText = arr
-                setCount(count)
-                setChatCount(chat.length)
-                setChat(chat)
-            })
-            .catch((e) => setFile("se produjo un error al leer el archivo"))
-        } 
-        let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
-            if(getDialog){
-                setDialog(0)
-            } else {
-                setDialog(true)
-            }
-            return true
-        })
-        return () => backhandler.remove()
-    },[])
 
     function handleText(text,index){
         chatText.splice(index,1,text)
         setChatText(chatText)
         console.log(chatText)
     }
-    
+    async function Compartir() {
+        try {
+            let arr = [];
+
+            for (const item of getChatText) {
+                if (typeof item === "string" && item.startsWith("|~|")) {
+                    try {
+                        const imageName = item.replace("|~|", "");
+                        const b64 = await FileSystem.readAsStringAsync(
+                            `${FileSystem.documentDirectory}${imageName}`,
+                            { encoding: FileSystem.EncodingType.Base64 }
+                        );
+                        arr.push(`|~|${b64}`);
+                    } catch (err) {
+                        Alert.alert("Error", `Error al leer la imagen: ${err}`);
+                    }
+                } else {
+                    arr.push(item);
+                }
+            }
+
+            // 1. Preparamos el contenido JSON
+            const arrJson = JSON.stringify(arr, null, 2);
+
+            // 2. Definimos el nombre y la ruta dentro del cache del dispositivo
+            const fileName = idEntry ? `${idEntry.replace(".txt", "")}.chs` : "nota.chs";
+            const fileUri = `${FileSystem.cacheDirectory}${fileName}`;
+
+            // 3. Escribimos el archivo físicamente
+            await FileSystem.writeAsStringAsync(fileUri, arrJson, {
+                encoding: FileSystem.EncodingType.UTF8,
+            });
+
+            // 4. Verificamos que se pueda compartir en el dispositivo
+            const isAvailable = await Sharing.isAvailableAsync();
+            if (!isAvailable) {
+                Alert.alert("Error", "La función de compartir no está disponible en este dispositivo");
+                return;
+            }
+
+            // 5. Abrimos el diálogo nativo enviando el archivo .json
+            await Sharing.shareAsync(fileUri, {
+                mimeType: 'application/json',
+                dialogTitle: `Compartir ${fileName}`,
+                UTI: 'public.json' // Necesario para compatibilidad con iOS
+            });
+
+            if (Platform.OS === 'android') {
+                ToastAndroid.show("Compartido con éxito", ToastAndroid.SHORT);
+            }
+
+        } catch (Err) {
+            Alert.alert("Error", `Ocurrió un problema: ${Err.message || Err}`);
+        }
+    }
     function Pic(val){
         if(val !== "#/"){
             console.log(getCount,val)
@@ -143,14 +199,14 @@ export function MyModal({idEntry}){
             // chatText = chat
             console.log(getChatCount, getChatCount+1)
             setChat([...getChat,
-                <Picture ky = {getChatCount} key={getChatCount+1} src={val} Delete={Delete} Share={Share}/>
+                <Picture ky = {getChatCount} key={getChatCount+1} src={val} Delete={Delete} Share={ShareImage}/>
             ])
             setChatCount(getChatCount + 1)
         }
         setCamDialog(0)
     }
     //compartir seleccion
-    function Share(ref){
+    function ShareImage(ref){
         let file = chatText.at(ref).replace("|~|","")
         console.log(ref, file)//.replace("|~|",""))
         if(!file.startsWith("file:///")){
@@ -197,6 +253,7 @@ export function MyModal({idEntry}){
             <View  style = {{display:"flex",flexDirection:"row",justifyContent:"center"}}>
                 {/* <Boton text="Salir" onPress={() =>setDialog(true)} style={estilo.styleModal.styleBoton}/> */}
                 {/* <KeyboardAvoidingView style={{flex:1}} behavior="padding"> */}
+                <Boton text={"📨"} onPress = {Compartir} style ={estilo.styleModal.styleBoton} />
                 <TextInput multiline onChangeText={handleInput} style={{width:240,height:40, paddingHorizontal:10, alignSelf:'center',backgroundColor:"#DDD",borderRadius:5,marginHorizontal:3}} value={getText}/>
                 <Boton text={"📷"} onPress = {Cam} style = {estilo.styleModal.styleBoton}/>
                 <Boton text={"➤"} onPress = {AddChat} style= {estilo.styleModal.styleBoton}/>
