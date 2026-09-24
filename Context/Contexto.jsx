@@ -173,7 +173,7 @@ export function ContProvider({children}) {
             cantEntries:+getCantEntries,
             entries:getEntries,
             Delete:Delete,
-            file:getFile,
+            getfile:getFile,
             ImportJson:ImportJson,
             ImportFromUri:ImportFromUri
             }}>

@@ -1,17 +1,18 @@
 import { useState,useContext, useEffect} from "react";
 import { Contexto } from "./Context/Contexto";
-import { ScrollView, View,PermissionsAndroid } from "react-native";
+import { ScrollView, View,PermissionsAndroid, Alert } from "react-native";
 import { Entry } from "./Components/Entry";
 import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
 import { Input } from "./Components/Input"
 import * as Linking from "expo-linking"
 
-
 export  function Root(){
-    let {modal,entries,file,ImportFromUri} = useContext(Contexto)
+    let {modal,entries,getFile,ImportFromUri} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
+
+
     useEffect(()=>{
         //app estaba cerrada, se abre dessde el archivo
         Linking.getInitialURL().then((url)=>{
@@ -57,7 +58,7 @@ export  function Root(){
             <ScrollView>
                 {entradas}
             </ScrollView>
-        {modal > 0 ? <MyModal idEntry={file}/>: <Input/>}
+        {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
         </View>
     </>
     )

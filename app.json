@@ -3,9 +3,6 @@
     "name": "ChatSelf",
     "slug": "ChatSelf",
     "version": "1.0.7",
-    "assetBundlePatterns": [
-      "**/*"
-    ],
     "plugins": [
       [
         "expo-image-picker",
@@ -22,34 +19,31 @@
     },
     "android": {
       "package": "com.inged.chatSelf",
-      "softwareKeyboardLayoutMode": "adjustResize", 
+      "softwareKeyboardLayoutMode": "adjustResize",
       "permissions": [
         "CAMERA"
       ],
-      "intentFilters":[
+      "intentFilters": [
         {
-          "action":"VIEW",
-          "category":["DEFAULT","BROWSABLE"],
-          "data":[
+          "action": "VIEW",
+          "category": [
+            "DEFAULT",
+            "BROWSABLE"
+          ],
+          "data": [
             {
-              "scheme":"content"
+              "scheme": "content",
+              "mimeType": "*/*",
+              "pathPattern": ".*\\.chs"
             },
             {
-              "scheme":"file"
-            },
-            {
-              "mimeType":"*/*"
-            },
-            {
-              "pathPattern":".~\\.chs"
-            },
-            {
-              "host":"*"
+              "scheme": "file",
+              "mimeType": "*/*",
+              "pathPattern": ".*\\.chs"
             }
-          ]    
+          ]
         }
       ]
     }
-  },
-  "name": "ChatSelf"
+  }
 }
