@@ -27,16 +27,18 @@ export function MyModal({idEntry}){
 
 
     useEffect(() =>{        
-        if(idEntry != ""){
-            setName(idEntry)
-            FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
-            .then((res) => {
-                let arr = JSON.parse(res)
-                console.log(res)
-                let count = 0;
-                let chat =[]
-                arr.map((item,index) =>{
-                    // assignRef(index)
+        try{
+            if(idEntry != ""){
+                setName(idEntry)
+                FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
+                .then((res) => {
+                    ToastAndroid.show(`Abriendo ${FileSystem.documentDirectory + idEntry}`,ToastAndroid.SHORT);
+                    let arr = JSON.parse(res)
+                    console.log(res)
+                    let count = 0;
+                    let chat =[]
+                    arr.map((item,index) =>{
+                        // assignRef(index)
                     if(item.startsWith("|~|")){
                         FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
                         console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
@@ -65,7 +67,10 @@ export function MyModal({idEntry}){
             return true
         })
         return () => backhandler.remove()
-    },[])
+    } catch(err){
+        Alert.alert(`Error; ${err}`);
+    }
+    },[]);
     
     //usar las referencias para guardar los cambios
     function Guardar(){
@@ -105,7 +110,7 @@ export function MyModal({idEntry}){
                 FileSystem.deleteAsync(`${FileSystem.documentDirectory}${name}`)
                 .then(()=>{
                     // console.log(getText)
-                    FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name.trim()}`,JSON.stringify(getChatText))
+                    FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${name.trim()}`,JSON.stringify(getChatText))
                     .then(() => {
                         ToastAndroid.show(`Guardado con exito la entrada ${name}`,ToastAndroid.SHORT) 
                         showModal(0)

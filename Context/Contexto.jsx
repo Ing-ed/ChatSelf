@@ -27,16 +27,26 @@ export function ContProvider({children}) {
         }
     },[getModal])
     
+
     async function ImportFromUri(uri) {
         try {
+            //copia temporal
+            const tempFileName = `temp_${Date.now()}.chs`;
+            const tempUri = `${FileSystem.cacheDirectory}${tempFileName}`;
+            //Copiar el archivo al temporal
+            await FileSystem.copyAsync({
+                from: uri,
+                to: tempUri
+            });
+
             // Extraer nombre aproximado desde la URI o asignar uno genérico
             const rawName = uri.split('/').pop() || "nota_importada.chs";
             const cleanName = rawName
                 .replace(/\.chs$/i, '')
                 .replace(/\.json$/i, '')
                 .replace(/\s+/g, '_');
-
-            const content = await FileSystem.readAsStringAsync(uri, {
+            //Lectura del archivo
+            const content = await FileSystem.readAsStringAsync(tempUri, {
                 encoding: FileSystem.EncodingType.UTF8,
             });
 
@@ -141,6 +151,33 @@ export function ContProvider({children}) {
         }
     }
 
+    async function RenameFile(idEntry, newName){
+        //Paso 1: Renombrar archivo
+        await FileSystem.moveAsync({
+            from:`${FileSystem.documentDirectory}${idEntry}`,
+            to:`${FileSystem.documentDirectory}${newName}.txt`
+        });
+        //Paso 2: Renombrar imagenes
+        const res = await FileSystem.readAsStringAsync(`${FileSystem.documentDirectory + newName}.txt`); //leer el archivo nuveo
+        const arr = JSON.parse(res);    //array de string
+        for(let index = 0; index< arr.length; index++){
+            //buscar imagenes
+            if(arr[index].startsWith("|~|")){
+                //renombrar imagen
+                await FileSystem.moveAsync({
+                    from: `${FileSystem.documentDirectory}${arr[index].replace("|~|","")}`,
+                    to:`${FileSystem.documentDirectory}img_${newName}${index}.jpg`
+                })
+                arr[index] = `|~|img_${newName}${index}.jpg`
+            }
+            //Paso 3: Renombrar referencias
+        }
+        //Paso 4: Guardar el archivo de nuevo
+        await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${newName}.txt`,JSON.stringify(arr));
+        setEntries(arr);
+        
+        ToastAndroid.show(`Operacion realizada con exito`,ToastAndroid.SHORT);
+    }
 
     function showModal(val,file=""){
         setFile(file)
@@ -173,9 +210,10 @@ export function ContProvider({children}) {
             cantEntries:+getCantEntries,
             entries:getEntries,
             Delete:Delete,
-            getfile:getFile,
+            getFile:getFile,
             ImportJson:ImportJson,
-            ImportFromUri:ImportFromUri
+            ImportFromUri:ImportFromUri,
+            RenameFile:RenameFile,
             }}>
             {children}
         </Contexto.Provider>

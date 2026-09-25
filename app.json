@@ -2,6 +2,7 @@
   "expo": {
     "name": "ChatSelf",
     "slug": "ChatSelf",
+    "icon":"./assets/icon.png",
     "version": "1.0.7",
     "plugins": [
       [
