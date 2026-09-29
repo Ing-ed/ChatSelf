@@ -252,8 +252,30 @@ export function MyModal({idEntry}){
     function AddChat(){
         if(getText !== ""){
             console.log(getText)
-            setChatText([...getChatText,`${getText}|${GetHour()}`])
-            setChat([...getChat,<TextInput key={getChatCount + 1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handconstext(text,getChatCount)}>{getText}</TextInput>])
+            const timeData = GetHour()
+            const fullData = `${getText}|${timeData}`
+            setChatText([...getChatText,`${getText}|${timeData}`])
+            setChat([...getChat,
+            <>
+                <TextInput 
+                    key={getChatCount + 1} 
+                    style={estilo.styleModal.styleEntry} 
+                    multiline 
+                    onChangeText={(text)=>handleText(text,getChatCount)}
+                    >
+                        {getText}
+                </TextInput>
+                <Text style={{
+                    position: 'absolute',
+                    bottom: 2,
+                    right: 6,
+                    fontSize: 8,
+                    color: '#777'
+                    }}>
+                    {timeData}
+                </Text>
+            </>
+            ])
             setChatCount(getChatCount + 1)
             setText("")
         }
