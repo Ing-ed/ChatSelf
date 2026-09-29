@@ -27,20 +27,20 @@ export function Entry({idEntry}){
     }
     function eliminar(){
         showModal(-1)
-        Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
+        Alert.alert("opciones","Seleccione la opcion que desea",[
             {
-                text:"aceptar",
+                text:"Eliminar",
                 onPress:() => Delete(idEntry),
+            },
+            {
+                text:"Renombrar",
+                onPress:()=> setDialog(true),
             },
             {
                 text:"Cancelar",
                 onPress:() => showModal(0),
                 style:"cancel"
             },
-            {
-                text:"Renombrar",
-                onPress:()=> setDialog(true),
-            }
         ])
         showModal(0)
     }

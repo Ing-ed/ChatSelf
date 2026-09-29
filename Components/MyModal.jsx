@@ -238,11 +238,22 @@ export function MyModal({idEntry}){
     function handleInput(text){
         setText(text)
     }
+    //obtener la hora
+    function GetHour(){
+        const date = new Date()
+        const day = String(date.getDate()).padStart(2, '0')
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const hours = String(date.getHours()).padStart(2, '0')
+        const minutes = String(date.getMinutes()).padStart(2, '0')
+
+        return `${day}/${month} ${hours}:${minutes}`
+    }
+    
     function AddChat(){
         if(getText !== ""){
             console.log(getText)
-            setChatText([...getChatText,getText])
-            setChat([...getChat,<TextInput key={getChatCount + 1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,getChatCount)}>{getText}</TextInput>])
+            setChatText([...getChatText,`${getText}|${GetHour()}`])
+            setChat([...getChat,<TextInput key={getChatCount + 1} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handconstext(text,getChatCount)}>{getText}</TextInput>])
             setChatCount(getChatCount + 1)
             setText("")
         }

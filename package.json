@@ -27,7 +27,8 @@
     "react-dom": "^18.2.0",
     "react-native": "0.71.14",
     "react-native-share": "^8.2.2",
-    "react-native-web": "~0.18.11"
+    "react-native-web": "~0.18.11",
+    "expo-build-properties": "~0.6.0"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",

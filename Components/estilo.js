@@ -3,6 +3,8 @@ let alto = Dimensions.get('screen').height - StatusBar.currentHeight;
 let ancho = Dimensions.get('screen').width
 let altoWin = Dimensions.get("window").height - StatusBar.currentHeight;
 let anchowin = Dimensions.get('window').width
+const BgColor = "#DFF6FF";
+const ButtonColor = "#0038FF";
 
 export let estilo = StyleSheet.create({
     view:{
@@ -10,7 +12,7 @@ export let estilo = StyleSheet.create({
         paddingVertical:20,
         paddingTop:50,
         width:ancho,
-        backgroundColor:'#DFDFDF',
+        backgroundColor:BgColor,
         display:'flex',
         flexDirection:'column'
     },
@@ -22,12 +24,13 @@ export let estilo = StyleSheet.create({
         height:alto*0.08,
         textAlign:'center',
         textAlignVertical:'center',
-        backgroundColor:'#AFAFAF',
+        backgroundColor:ButtonColor,
+        color:BgColor,
         elevation: 15,
         padding:20,
         shadowOpacity: 1,
         shadowRadius: 10.0,
-        shadowColor: "#000",
+        shadowColor: "#061f7a",
         shadowOffset: {
             width: 10,
             height: 0,
@@ -41,7 +44,7 @@ export let estilo = StyleSheet.create({
         margin:5,
         marginVertical:35,
         paddingTop:10,
-        backgroundColor:'rgba(0,0,0,0.35)',
+        backgroundColor:'rgba(0,0,0,0.2)',
         height:altoWin -100,
         width:anchowin -10,
         borderRadius:5,
@@ -50,7 +53,7 @@ export let estilo = StyleSheet.create({
             width:"95%",
             alignSelf:'center',
             marginVertical:10,
-            backgroundColor:"#AAAAAA",
+            backgroundColor:BgColor,
             fontSize:20,
             borderRadius:5,
             padding:20
@@ -59,7 +62,7 @@ export let estilo = StyleSheet.create({
             width:40,
             height:40,
             margin:3,
-            backgroundColor:"#DDD",
+            backgroundColor:BgColor,
             borderRadius:5,
             alignSelf:'center',
             alignItems:'center',
@@ -77,7 +80,7 @@ export let estilo = StyleSheet.create({
         marginVertical:40,
         borderRadius:5,
         alignSelf:'center',
-        backgroundColor:"#DDD",
+        backgroundColor:BgColor,
         display:'flex',
         flexDirection:"column",
         justifyContent:'center',
@@ -120,15 +123,17 @@ export let estilo = StyleSheet.create({
         justifyContent:'center',
         alignSelf:'flex-end',
         alignItems:'center',
-        backgroundColor:'#70CAEE',
+        backgroundColor:ButtonColor,
+        color:BgColor,
         borderRadius:50,
         font:{
-            fontSize:50
+            fontSize:50,
+            color:BgColor
         },
-        shadowColor:"00AAE4",
+        shadowColor:"#0a07ad",
         shadowOffset:{width:10,height:0},
         shadowOpacity:1,
-        elevation:20
+        elevation:20,
     },
     
     camPrev:{
@@ -140,7 +145,7 @@ export let estilo = StyleSheet.create({
             width:ancho*0.16,
             height:ancho*0.16,
             borderRadius:ancho*0.08,
-            backgroundColor:"#DDD",
+            backgroundColor:BgColor,
             margin:3,
             position:"absolute",
             bottom:altoWin*0.05,
@@ -159,7 +164,7 @@ export let estilo = StyleSheet.create({
             width:ancho*0.16,
             height:ancho*0.16,
             borderRadius:ancho*0.08,
-            backgroundColor:"#DDD",
+            backgroundColor:BgColor,
             margin:3,
             alignItems:"center",
             font:{
@@ -171,7 +176,7 @@ export let estilo = StyleSheet.create({
             width:ancho*0.16,
             height:ancho*0.16,
             borderRadius:ancho*0.08,
-            backgroundColor:"#DDD",
+            backgroundColor:BgColor,
             margin:3,
             position:"absolute",
             bottom:altoWin*0.05,
