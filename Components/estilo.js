@@ -3,8 +3,8 @@ let alto = Dimensions.get('screen').height - StatusBar.currentHeight;
 let ancho = Dimensions.get('screen').width
 let altoWin = Dimensions.get("window").height - StatusBar.currentHeight;
 let anchowin = Dimensions.get('window').width
-const BgColor = "#DFF6FF";
-const ButtonColor = "#0038FF";
+export const BgColor = "#DFF6FF";
+export const ButtonColor = "#0038FF";
 
 export let estilo = StyleSheet.create({
     view:{

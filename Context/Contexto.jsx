@@ -28,67 +28,67 @@ export function ContProvider({children}) {
     },[getModal])
     
 
-    async function ImportFromUri(uri) {
-        try {
-            //copia temporal
-            const tempFileName = `temp_${Date.now()}.chs`;
-            const tempUri = `${FileSystem.cacheDirectory}${tempFileName}`;
-            //Copiar el archivo al temporal
-            await FileSystem.copyAsync({
-                from: uri,
-                to: tempUri
-            });
+    // async function ImportFromUri(uri) {
+    //     try {
+    //         //copia temporal
+    //         const tempFileName = `temp_${Date.now()}.chs`;
+    //         const tempUri = `${FileSystem.cacheDirectory}${tempFileName}`;
+    //         //Copiar el archivo al temporal
+    //         await FileSystem.copyAsync({
+    //             from: uri,
+    //             to: tempUri
+    //         });
 
-            // Extraer nombre aproximado desde la URI o asignar uno genérico
-            const rawName = uri.split('/').pop() || "nota_importada.chs";
-            const cleanName = rawName
-                .replace(/\.chs$/i, '')
-                .replace(/\.json$/i, '')
-                .replace(/\s+/g, '_');
-            //Lectura del archivo
-            const content = await FileSystem.readAsStringAsync(tempUri, {
-                encoding: FileSystem.EncodingType.UTF8,
-            });
+    //         // Extraer nombre aproximado desde la URI o asignar uno genérico
+    //         const rawName = uri.split('/').pop() || "nota_importada.chs";
+    //         const cleanName = rawName
+    //             .replace(/\.chs$/i, '')
+    //             .replace(/\.json$/i, '')
+    //             .replace(/\s+/g, '_');
+    //         //Lectura del archivo
+    //         const content = await FileSystem.readAsStringAsync(tempUri, {
+    //             encoding: FileSystem.EncodingType.UTF8,
+    //         });
 
-            const arr = JSON.parse(content);
-            if (!Array.isArray(arr)) return;
+    //         const arr = JSON.parse(content);
+    //         if (!Array.isArray(arr)) return;
 
-            let newChat = [];
-            for (let index = 0; index < arr.length; index++) {
-                if (typeof arr[index] === 'string' && arr[index].startsWith("|~|")) {
-                    const rawB64 = arr[index].replace("|~|", "").trim();
-                    const imageName = `img_${cleanName}_${index}.jpg`;
-                    const imagePath = `${FileSystem.documentDirectory}${imageName}`;
+    //         let newChat = [];
+    //         for (let index = 0; index < arr.length; index++) {
+    //             if (typeof arr[index] === 'string' && arr[index].startsWith("|~|")) {
+    //                 const rawB64 = arr[index].replace("|~|", "").trim();
+    //                 const imageName = `img_${cleanName}_${index}.jpg`;
+    //                 const imagePath = `${FileSystem.documentDirectory}${imageName}`;
 
-                    await FileSystem.writeAsStringAsync(imagePath, rawB64, {
-                        encoding: FileSystem.EncodingType.Base64,
-                    });
-                    newChat.push(`|~|${imageName}`);
-                } else {
-                    newChat.push(arr[index]);
-                }
-            }
+    //                 await FileSystem.writeAsStringAsync(imagePath, rawB64, {
+    //                     encoding: FileSystem.EncodingType.Base64,
+    //                 });
+    //                 newChat.push(`|~|${imageName}`);
+    //             } else {
+    //                 newChat.push(arr[index]);
+    //             }
+    //         }
 
-            const noteName = `${cleanName}.txt`;
-            const path = `${FileSystem.documentDirectory}${noteName}`;
-            await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
+    //         const noteName = `${cleanName}.txt`;
+    //         const path = `${FileSystem.documentDirectory}${noteName}`;
+    //         await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
 
-            // Actualizamos la lista de notas inmediatamente
-            setEntries((prev) => {
-                if (!prev.includes(noteName)) {
-                    const updated = [...prev, noteName];
-                    setCantEntries(updated.length);
-                    return updated;
-                }
-                return prev;
-            });
+    //         // Actualizamos la lista de notas inmediatamente
+    //         setEntries((prev) => {
+    //             if (!prev.includes(noteName)) {
+    //                 const updated = [...prev, noteName];
+    //                 setCantEntries(updated.length);
+    //                 return updated;
+    //             }
+    //             return prev;
+    //         });
 
-            ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
+    //         ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
 
-        } catch (error) {
-            Alert.alert("Error al abrir el archivo", `${error.message || error}`);
-        }
-    }
+    //     } catch (error) {
+    //         Alert.alert("Error al abrir el archivo", `${error.message || error}`);
+    //     }
+    // }
 
     async function ImportJson(){
         try{

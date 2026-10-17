@@ -2,7 +2,7 @@ import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, Al
 // import Share from 'react-native-share'
 import {Buffer} from 'buffer'
 import { useContext, useEffect, useState, useRef } from "react"
-import { estilo } from "./estilo"
+import { estilo,BgColor,ButtonColor } from "./estilo"
 import { Contexto } from "../Context/Contexto"
 import { Boton } from "./Boton"
 import * as FileSystem from 'expo-file-system'
@@ -40,12 +40,41 @@ export function MyModal({idEntry}){
                     arr.map((item,index) =>{
                         // assignRef(index)
                     if(item.startsWith("|~|")){
-                        FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","")}`).then((res) => console.log(res))
+                        FileSystem.getInfoAsync(`${FileSystem.documentDirectory}${item.replace("|~|","").split("|")[0]}`).then((res) => console.log(res))
                         console.log("imagen encontrada",`${FileSystem.documentDirectory}${item.replace("|~|","")}`)
-                        chat.push(<Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","")}`} Delete={Delete} Share={ShareImage}/>)
+                        chat.push(
+                            <View>
+                                {/* <Text>{item.replace("|~|","").split("|")[0]}</Text> */}
+                                <Picture key={index} ky = {index} src={`${FileSystem.documentDirectory}${item.replace("|~|","").split("|")[0]}`} Delete={Delete} Share={ShareImage}/>
+                                <Text style={{
+                                    position: 'absolute',
+                                    bottom: 2,
+                                    right: 6,
+                                    fontSize: 8,
+                                    backgroundColor:"#0000.4",
+                                    color: BgColor
+                                    }}>
+                                    {item.replace("|~|","").split("|")[1]}
+                                </Text>
+                            </View>
+                        )
                         count++
                     } else{
-                        chat.push(<TextInput key={index} style={estilo.styleModal.styleEntry} multiline onChangeText={(text)=>handleText(text,index)}>{item}</TextInput>)
+                        chat.push(
+                        <View style={estilo.styleModal.styleEntry} >
+                            <TextInput key={index} multiline onChangeText={(text)=>handleText(text,index)}>
+                                {item.split("|")[0]}
+                            </TextInput>
+                            <Text style={{
+                                position: 'absolute',
+                                bottom: 2,
+                                right: 6,
+                                fontSize: 8,
+                                color: ButtonColor
+                                }}>
+                                {item.split("|")[1]}
+                            </Text>
+                        </View>)
                     }
                     console.log("Añadido item",index)
                 })
@@ -92,13 +121,14 @@ export function MyModal({idEntry}){
         let arr = getChatText
         console.log("Name",name)
         arr.map((item,index) =>{
-            if(item.startsWith("|~|")){
+            if(item.startsWith("|~|") && item.includes("file")){
                 FileSystem.moveAsync({
-                    from:`${item.replace("|~|","")}`,
+                    from:`${item.replace("|~|","").split("|")[0]}`,
                     to:`${FileSystem.documentDirectory}img_${name.replace(".txt","")}${index}.jpg`
-                }).then(() => console.log("cambiado nombre"))
-                .catch((e) =>console.log(e))
-                arr[index] = `|~|img_${name.replace(".txt","")}${index}.jpg`
+                }).then(() => {
+                    console.log("cambiado nombre")
+                    arr[index] = `|~|img_${name.replace(".txt","")}${index}.jpg|${item.replace("|~|","").split("|")[1]}`
+                }).catch((e) =>console.log(`Error: ${e}`))
                 console.log(arr)
             }
         })
@@ -192,11 +222,21 @@ export function MyModal({idEntry}){
             Alert.alert("Error", `Ocurrió un problema: ${Err.message || Err}`);
         }
     }
+    function GetHour(){
+        const date = new Date()
+        const day = String(date.getDate()).padStart(2, '0')
+        const month = String(date.getMonth() + 1).padStart(2, '0')
+        const hours = String(date.getHours()).padStart(2, '0')
+        const minutes = String(date.getMinutes()).padStart(2, '0')
+
+        return `${day}/${month} ${hours}:${minutes}`
+    }
     function Pic(val){
         if(val !== "#/"){
             console.log(getCount,val)
             let chat = [...getChatText]
-            chat.push(`|~|${val}`)
+            const timeData = GetHour();
+            chat.push(`|~|${val}|${timeData}`)
             setChatText(chat)
             chatText = chat
             console.log(chatText)
@@ -204,7 +244,19 @@ export function MyModal({idEntry}){
             // chatText = chat
             console.log(getChatCount, getChatCount+1)
             setChat([...getChat,
-                <Picture ky = {getChatCount} key={getChatCount+1} src={val} Delete={Delete} Share={ShareImage}/>
+                <View>
+                    <Picture ky = {getChatCount} key={getChatCount+1} src={val} Delete={Delete} Share={ShareImage}/>
+                    <Text style={{
+                        position: 'absolute',
+                        bottom: 2,
+                        right: 6,
+                        fontSize: 8,
+                        backgroundColor:"#0000.4",
+                        color: BgColor
+                        }}>
+                        {timeData}
+                    </Text>
+                </View>
             ])
             setChatCount(getChatCount + 1)
         }
@@ -239,15 +291,6 @@ export function MyModal({idEntry}){
         setText(text)
     }
     //obtener la hora
-    function GetHour(){
-        const date = new Date()
-        const day = String(date.getDate()).padStart(2, '0')
-        const month = String(date.getMonth() + 1).padStart(2, '0')
-        const hours = String(date.getHours()).padStart(2, '0')
-        const minutes = String(date.getMinutes()).padStart(2, '0')
-
-        return `${day}/${month} ${hours}:${minutes}`
-    }
     
     function AddChat(){
         if(getText !== ""){
@@ -256,10 +299,9 @@ export function MyModal({idEntry}){
             const fullData = `${getText}|${timeData}`
             setChatText([...getChatText,`${getText}|${timeData}`])
             setChat([...getChat,
-            <>
+            <View style={estilo.styleModal.styleEntry}>
                 <TextInput 
                     key={getChatCount + 1} 
-                    style={estilo.styleModal.styleEntry} 
                     multiline 
                     onChangeText={(text)=>handleText(text,getChatCount)}
                     >
@@ -270,11 +312,11 @@ export function MyModal({idEntry}){
                     bottom: 2,
                     right: 6,
                     fontSize: 8,
-                    color: '#777'
+                    color: ButtonColor
                     }}>
                     {timeData}
                 </Text>
-            </>
+            </View>
             ])
             setChatCount(getChatCount + 1)
             setText("")
