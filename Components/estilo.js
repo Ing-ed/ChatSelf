@@ -151,6 +151,7 @@ export let estilo = StyleSheet.create({
             bottom:altoWin*0.05,
             alignSelf:"center",
             alignItems:"center",
+            justifyContent:"center",
             textAlignVertical:"center",
             font:{
                 fontSize:50

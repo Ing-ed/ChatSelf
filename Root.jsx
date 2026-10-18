@@ -6,9 +6,10 @@ import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
 import { Input } from "./Components/Input"
 import * as Linking from "expo-linking"
+import { Dialog } from "./Components/Dialog";
 
 export  function Root(){
-    let {modal,entries,getFile,ImportFromUri} = useContext(Contexto)
+    let {modal,entries,getFile,ImportFromUri, getImportDialog, setImportDialog, getImportFileName,setImportFileName, ConfirmImport} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
 
@@ -58,7 +59,8 @@ export  function Root(){
             <ScrollView>
                 {entradas}
             </ScrollView>
-        {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
+            {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
+            <Dialog visible={getImportDialog} Cancelar={()=>setImportDialog(false)} estilo={estilo} idEntry={getImportFileName} setName={setImportFileName} Guardar={ConfirmImport}/>
         </View>
     </>
     )

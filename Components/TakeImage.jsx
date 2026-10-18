@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { PermissionsAndroid, TextInput, TouchableOpacity,Text, Image, Alert, View, ToastAndroid } from "react-native";
-import  {Camera } from 'expo-camera'
-import { estilo } from "./estilo";
+import { Camera, CameraView, useCameraPermissions } from 'expo-camera';
+import { estilo, ButtonColor } from "./estilo";
 import { Boton } from "./Boton";
 import { camStyle } from "./camStyle"
 import * as ImagePicker from "expo-image-picker"
@@ -68,11 +68,14 @@ export function TakeImage({picture}){
     return(
         <View>
             <View style={{display:"flex",flexDirection:"row",justifyContent:"center", alignItems:"center"}}>
-                <Camera ref={camRef} type={Camera.Constants.Type.back} style = {estilo.camPrev}>
+                <CameraView ref={camRef} facing="back" style = {estilo.camPrev}>
                     <Boton text={"X"} style={estilo.camPrev.botonCerrar} onPress={quit}/>
-                    <Boton text={"O"} style={estilo.camPrev.botonFoto} onPress={Foto} onLongPress={Galery}/>
+                    {/* <Boton text={"O"} style={estilo.camPrev.botonFoto} onPress={Foto} onLongPress={Galery}/> */}
+                    <TouchableOpacity onPress={Foto} style={estilo.camPrev.botonFoto}>
+                        <View style={{backgroundColor:ButtonColor,width:50, height:50, borderRadius:50}}/>
+                    </TouchableOpacity>
                     <Boton text={"G"} style={estilo.camPrev.botonGaleria} onPress={Galery}/>
-                </Camera>
+                </CameraView>
             </View>
         </View>
     )        

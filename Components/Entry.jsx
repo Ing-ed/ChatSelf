@@ -2,6 +2,7 @@ import { Text, TextInput, View,Modal, TouchableOpacity,Alert, ToastAndroid } fro
 import { estilo } from "./estilo"
 import { useContext, useEffect, useState } from "react"
 import { Contexto } from "../Context/Contexto"
+import { Dialog } from "./Dialog"
 import { Boton } from "./Boton"
 import { func } from "prop-types"
 
@@ -15,6 +16,10 @@ export function Entry({idEntry}){
         // console.log(typeof idEntry,idEntry)
     },[])
 
+    useEffect(()=>{
+        console.log("Cancelarr")
+    },[getDialog])
+
     function abrir(){
         showModal(1,idEntry)
     }
@@ -26,7 +31,7 @@ export function Entry({idEntry}){
 
     }
     function eliminar(){
-        showModal(-1)
+        // showModal(-1)
         Alert.alert("opciones","Seleccione la opcion que desea",[
             {
                 text:"Eliminar",
@@ -42,26 +47,14 @@ export function Entry({idEntry}){
                 style:"cancel"
             },
         ])
-        showModal(0)
+        // showModal(0)
     }
     return(
-        <TouchableOpacity onPress={abrir} onLongPress={eliminar}>
-            <Text style={estilo.entry} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
-            <Modal visible = {getDialog}>
-                <View style = {estilo.dialog}>
-                    <View>
-                        <Text style={estilo.dialog.text}>Desea guardar?</Text>
-                    </View>
-                    <View style={{display:'flex',justifyContent:'center',alignItems:'center'}}>
-                        <Text style={estilo.dialog.text}>Nombre del archivo</Text>
-                        <TextInput style={estilo.dialog.textInput} placeholder = {idEntry} onChangeText={(val) => setName(val)}></TextInput>
-                    </View>
-                    <View style = {estilo.dialog.butonCont}>
-                        <Boton text="Aceptar" onPress={()=> Rename(getName)} style = {estilo.dialog.buton}/>
-                        <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
-                    </View>
-                </View>
-            </Modal>
-        </TouchableOpacity>
+        <View>
+            <TouchableOpacity onPress={abrir} onLongPress={eliminar}>
+                <Text style={estilo.entry} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
+            </TouchableOpacity>
+            <Dialog Guardar={()=> Rename(getName)} visible = {getDialog} estilo={estilo} Cancelar={()=> setDialog(false)}idEntry={idEntry} setName={setName}/>
+        </View>
     )
 }

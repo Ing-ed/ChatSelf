@@ -1,14 +1,15 @@
-import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, Alert, Share, KeyboardAvoidingView} from "react-native"
+import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Platform,  Alert,  KeyboardAvoidingView} from "react-native"
 // import Share from 'react-native-share'
-import {Buffer} from 'buffer'
+// import {Buffer} from 'buffer'
 import { useContext, useEffect, useState, useRef } from "react"
 import { estilo,BgColor,ButtonColor } from "./estilo"
 import { Contexto } from "../Context/Contexto"
 import { Boton } from "./Boton"
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
 import * as Sharing from 'expo-sharing'
 import { TakeImage } from "./TakeImage"
 import { Picture } from "./Picture"
+import { Dialog } from "./Dialog"
 
 export function MyModal({idEntry}){             
     // idEntry es el nombre del archivo que vamos a abrir
@@ -342,7 +343,8 @@ export function MyModal({idEntry}){
             {getCamDialog
             ? <TakeImage picture={Pic}/>
             :<></>}
-            <Modal visible = {getDialog}>
+            <Dialog visible={getDialog} Guardar={Guardar} estilo={estilo} Cancelar={()=>showModal(false)} idEntry={idEntry} setName={setName}/>
+            {/* <Modal visible = {getDialog}>
                 <View style = {estilo.dialog}>
                     <View>
                         <Text style={estilo.dialog.text}>Desea guardar?</Text>
@@ -356,7 +358,7 @@ export function MyModal({idEntry}){
                         <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
                     </View>
                 </View>
-            </Modal>
+            </Modal> */}
         </KeyboardAvoidingView>
     )
 }
