@@ -4,7 +4,7 @@ let ancho = Dimensions.get('screen').width
 
 export function Picture({src,Delete,Share,ky}){
     function dialog(){
-        Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
+        Alert.alert("Compartir","Desea compartir esta imagen?",[
             // {
             //     text:"Eliminar",
             //     onPress:() => Delete(ky),
