@@ -64,6 +64,9 @@
           ]
         }
       ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.inged.chatSelf"
     }
   }
 }
