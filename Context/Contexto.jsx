@@ -15,6 +15,7 @@ export function ContProvider({ children }) {
     let [getImportDialog, setImportDialog] = useState(false);
     let [getPendingImportChat, setPendingImportChat] = useState(null);
     let [getImportFileName, setImportFileName] = useState("");
+    let [getShowSettings, setShowSettings] = useState(false);
 
 
     useEffect(() => {
@@ -235,6 +236,8 @@ return (
         getImportFileName:getImportFileName,
         setImportFileName:setImportFileName,
         ConfirmImport:ConfirmImport,
+        getShowSettings:getShowSettings,
+        setShowSettings:setShowSettings
     }}>
         {children}
     </Contexto.Provider>

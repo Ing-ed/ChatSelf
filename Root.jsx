@@ -7,13 +7,21 @@ import { estilo } from "./Components/estilo";
 import { Input } from "./Components/Input"
 import * as Linking from "expo-linking"
 import { Dialog } from "./Components/Dialog";
+import { Boton } from "./Components/Boton";
+import { SetingstModal, SettingstModal } from "./Components/SettingsModal";
 
 export  function Root(){
-    let {modal,entries,getFile,ImportFromUri, getImportDialog, setImportDialog, getImportFileName,setImportFileName, ConfirmImport} = useContext(Contexto)
+    let {modal,entries,getFile,ImportFromUri, getImportDialog, setImportDialog, getImportFileName,setImportFileName, ConfirmImport,setShowSettings, getShowSettings} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
 
-
+    const settings = {
+        autosave:true,
+        style : {
+            accent:"azul",
+            principal:"blanco"
+        }
+    }
     useEffect(()=>{
         //app estaba cerrada, se abre dessde el archivo
         Linking.getInitialURL().then((url)=>{
@@ -56,6 +64,7 @@ export  function Root(){
     return(        
     <>
         <View style ={estilo.view}>
+            {getShowSettings ? <SettingstModal settings={settings} autoSave={false}/> : <Boton text={"set"} style={{display:"fixed", top:20, left:20}} onPress={()=> setShowSettings(true)}/>}
             <Text style={{alignSelf:"center",marginTop:20, borderBottomColor:"#000",borderBottomWidth:3,width:"100%",textAlign:"center"}}>Chats</Text>
             <ScrollView>
                     {/* Mapeamos el array entries directamente aquí usando el nombre como key única */}

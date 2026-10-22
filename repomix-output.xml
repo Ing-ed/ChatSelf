@@ -43,10 +43,11 @@ The content is organized as follows:
 assets/
   icon.jpg
   icon.png
+  splash.jpg
+  splash.png
 Components/
   Boton.jsx
   camStyle.js
-  ChatTxt.jsx
   Dialog.jsx
   Entry.jsx
   estilo.js
@@ -58,34 +59,6 @@ Components/
 Context/
   Contexto.jsx
   ModalContexto.jsx
-ios/
-  ChatSelf/
-    Images.xcassets/
-      AppIcon.appiconset/
-        Contents.json
-      SplashScreen.imageset/
-        Contents.json
-        splashscreen.png
-      SplashScreenBackground.imageset/
-        background.png
-        Contents.json
-      Contents.json
-    Supporting/
-      Expo.plist
-    AppDelegate.h
-    AppDelegate.mm
-    Info.plist
-    main.m
-    SplashScreen.storyboard
-  ChatSelf.xcodeproj/
-    xcshareddata/
-      xcschemes/
-        ChatSelf.xcscheme
-    project.pbxproj
-  .gitignore
-  .xcode.env
-  Podfile
-  Podfile.properties.json
 .gitattributes
 .gitignore
 App.js
@@ -114,87 +87,6 @@ export let camStyle = StyleSheet.create({
 })
 </file>
 
-<file path="Components/ChatTxt.jsx">
-
-</file>
-
-<file path="Components/Dialog.jsx">
-import { View, Text, TextInput,ToastAndroid } from "react-native";
-import { useContext, useState, useEffect } from "react";
-import { estilo } from "./estilo";
-import { Boton } from "./Boton";
-import { Contexto } from "../Context/Contexto";
-import * as FileSystem from 'expo-file-system'
-
-export function Dialog({idEntry}){
-    let {showModal} = useContext(Contexto)     //contenido del archivo que vamos a abrir
-    let [getText,setText] = useState("")        //contenido del texto que vamos a guardar
-    let [getFile,setFile] = useState("")        //contenido del archivo que vamos a abrir
-    let [getName,setName] = useState("")        //nombre del archivo que vamos a guardar
-
-    useEffect(() => {
-        if(idEntry != ""){
-            setName(idEntry)
-        }
-    },[])
-
-    function Guardar(){
-        let name =""
-        if(getName === ""){
-            name = idEntry
-            ToastAndroid.show("Ingrese un nombre",ToastAndroid.SHORT)
-            return 
-        } else if(!getName.endsWith(".txt")){
-            name = `${getName}.txt`
-            // console.log(name)
-        }
-        else{
-            name = getName
-            // console.log("aca")
-        }
-        FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
-        .then((res) =>{
-            if(res.includes(name))
-            {
-                FileSystem.deleteAsync(`${FileSystem.documentDirectory}${name}`)
-                .then(()=>{
-                    FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name}`,getText)
-                    .then(() => {
-                        ToastAndroid.show(`Guardado con exito la entrada ${name}`,ToastAndroid.SHORT) 
-                        showModal(0)
-                        })
-                })
-                .catch(() => ToastAndroid.show("Error al guardar",ToastAndroid.SHORT))
-            } else {
-                FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory} ${name}`,getText)
-                .then(() => 
-                {
-                    ToastAndroid.show(`Guardado con exito la entrada ${name}`,ToastAndroid.SHORT)
-                    showModal(0)
-                })
-                .catch(() => ToastAndroid.show("Error al guardar",ToastAndroid.SHORT))
-            }
-        })
-    }
-
-    return(
-        <View style = {estilo.dialog}>
-            <View>
-                <Text style={estilo.dialog.text}>Desea guardar?</Text>
-            </View>
-            <View style={{display:'flex',justifyContent:'center',alignItems:'center'}}>
-                <Text style={estilo.dialog.text}>Nombre del archivo</Text>
-                <TextInput style={estilo.dialog.textInput} placeholder = {idEntry} onChangeText={(val) => setName(val)}></TextInput>
-            </View>
-            <View style = {estilo.dialog.butonCont}>
-                <Boton text="Aceptar" onPress={Guardar} style = {estilo.dialog.buton}/>
-                <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
-            </View>
-        </View>
-    )
-}
-</file>
-
 <file path="Components/InitHTML.js">
 export let initHtml = `Hola mundo`
 </file>
@@ -203,1080 +95,6 @@ export let initHtml = `Hola mundo`
 import { createContext, useState,useEffect } from "react";
 
 export let ModalContexto = createContext();
-</file>
-
-<file path="ios/ChatSelf/Images.xcassets/AppIcon.appiconset/Contents.json">
-{
-  "images" : [
-    {
-      "idiom" : "iphone",
-      "size" : "29x29",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "iphone",
-      "size" : "29x29",
-      "scale" : "3x"
-    },
-    {
-      "idiom" : "iphone",
-      "size" : "40x40",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "iphone",
-      "size" : "40x40",
-      "scale" : "3x"
-    },
-    {
-      "idiom" : "iphone",
-      "size" : "60x60",
-      "scale" : "2x"
-    },
-    {
-      "idiom" : "iphone",
-      "size" : "60x60",
-      "scale" : "3x"
-    }
-  ],
-  "info" : {
-    "version" : 1,
-    "author" : "expo"
-  }
-}
-</file>
-
-<file path="ios/ChatSelf/Images.xcassets/SplashScreen.imageset/Contents.json">
-{
-  "images": [
-    {
-      "idiom": "universal",
-      "filename": "splashscreen.png",
-      "scale": "1x"
-    },
-    {
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "idiom": "universal",
-      "scale": "3x"
-    }
-  ],
-  "info": {
-    "version": 1,
-    "author": "expo"
-  }
-}
-</file>
-
-<file path="ios/ChatSelf/Images.xcassets/SplashScreenBackground.imageset/Contents.json">
-{
-  "images": [
-    {
-      "idiom": "universal",
-      "filename": "background.png",
-      "scale": "1x"
-    },
-    {
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "idiom": "universal",
-      "scale": "3x"
-    }
-  ],
-  "info": {
-    "version": 1,
-    "author": "expo"
-  }
-}
-</file>
-
-<file path="ios/ChatSelf/Images.xcassets/Contents.json">
-{
-  "info" : {
-    "version" : 1,
-    "author" : "expo"
-  }
-}
-</file>
-
-<file path="ios/ChatSelf/Supporting/Expo.plist">
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-        <key>EXUpdatesSDKVersion</key>
-        <string>YOUR-APP-SDK-VERSION-HERE</string>
-        <key>EXUpdatesURL</key>
-        <string>YOUR-APP-URL-HERE</string>
-</dict>
-</plist>
-</file>
-
-<file path="ios/ChatSelf/AppDelegate.h">
-#import <RCTAppDelegate.h>
-#import <UIKit/UIKit.h>
-#import <Expo/Expo.h>
-
-@interface AppDelegate : EXAppDelegateWrapper
-
-@end
-</file>
-
-<file path="ios/ChatSelf/AppDelegate.mm">
-#import "AppDelegate.h"
-
-#import <React/RCTBundleURLProvider.h>
-#import <React/RCTLinkingManager.h>
-
-@implementation AppDelegate
-
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
-{
-  self.moduleName = @"main";
-
-  // You can add your custom initial props in the dictionary below.
-  // They will be passed down to the ViewController used by React Native.
-  self.initialProps = @{};
-
-  return [super application:application didFinishLaunchingWithOptions:launchOptions];
-}
-
-- (NSURL *)sourceURLForBridge:(RCTBridge *)bridge
-{
-#if DEBUG
-  return [[RCTBundleURLProvider sharedSettings] jsBundleURLForBundleRoot:@"index"];
-#else
-  return [[NSBundle mainBundle] URLForResource:@"main" withExtension:@"jsbundle"];
-#endif
-}
-
-/// This method controls whether the `concurrentRoot`feature of React18 is turned on or off.
-///
-/// @see: https://reactjs.org/blog/2022/03/29/react-v18.html
-/// @note: This requires to be rendering on Fabric (i.e. on the New Architecture).
-/// @return: `true` if the `concurrentRoot` feature is enabled. Otherwise, it returns `false`.
-- (BOOL)concurrentRootEnabled
-{
-  return true;
-}
-
-// Linking API
-- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
-  return [super application:application openURL:url options:options] || [RCTLinkingManager application:application openURL:url options:options];
-}
-
-// Universal Links
-- (BOOL)application:(UIApplication *)application continueUserActivity:(nonnull NSUserActivity *)userActivity restorationHandler:(nonnull void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable))restorationHandler {
-  BOOL result = [RCTLinkingManager application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
-  return [super application:application continueUserActivity:userActivity restorationHandler:restorationHandler] || result;
-}
-
-// Explicitly define remote notification delegates to ensure compatibility with some third-party libraries
-- (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken
-{
-  return [super application:application didRegisterForRemoteNotificationsWithDeviceToken:deviceToken];
-}
-
-// Explicitly define remote notification delegates to ensure compatibility with some third-party libraries
-- (void)application:(UIApplication *)application didFailToRegisterForRemoteNotificationsWithError:(NSError *)error
-{
-  return [super application:application didFailToRegisterForRemoteNotificationsWithError:error];
-}
-
-// Explicitly define remote notification delegates to ensure compatibility with some third-party libraries
-- (void)application:(UIApplication *)application didReceiveRemoteNotification:(NSDictionary *)userInfo fetchCompletionHandler:(void (^)(UIBackgroundFetchResult))completionHandler
-{
-  return [super application:application didReceiveRemoteNotification:userInfo fetchCompletionHandler:completionHandler];
-}
-
-@end
-</file>
-
-<file path="ios/ChatSelf/Info.plist">
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
-	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
-	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-	<key>CFBundleInfoDictionaryVersion</key>
-	<string>6.0</string>
-	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
-	<key>CFBundlePackageType</key>
-	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
-	<key>CFBundleSignature</key>
-	<string>????</string>
-	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
-	<key>CFBundleVersion</key>
-	<string>1</string>
-	<key>LSRequiresIPhoneOS</key>
-	<true/>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-		<key>NSExceptionDomains</key>
-		<dict>
-			<key>localhost</key>
-			<dict>
-				<key>NSExceptionAllowsInsecureHTTPLoads</key>
-				<true/>
-			</dict>
-		</dict>
-	</dict>
-	<key>UILaunchStoryboardName</key>
-	<string>SplashScreen</string>
-	<key>UIRequiredDeviceCapabilities</key>
-	<array>
-		<string>armv7</string>
-	</array>
-	<key>UISupportedInterfaceOrientations</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>UIViewControllerBasedStatusBarAppearance</key>
-	<false/>
-  <key>UIStatusBarStyle</key>
-  <string>UIStatusBarStyleDefault</string>
-</dict>
-</plist>
-</file>
-
-<file path="ios/ChatSelf/main.m">
-#import <UIKit/UIKit.h>
-
-#import "AppDelegate.h"
-
-int main(int argc, char * argv[]) {
-  @autoreleasepool {
-    return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class]));
-  }
-}
-</file>
-
-<file path="ios/ChatSelf/SplashScreen.storyboard">
-<?xml version="1.0" encoding="UTF-8"?>
-<document
-  type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB"
-  version="3.0"
-  toolsVersion="16096"
-  targetRuntime="iOS.CocoaTouch"
-  propertyAccessControl="none"
-  useAutolayout="YES"
-  launchScreen="YES"
-  useTraitCollections="YES"
-  useSafeAreas="YES"
-  colorMatched="YES"
-  initialViewController="EXPO-VIEWCONTROLLER-1"
->
-  <device id="retina5_5" orientation="portrait" appearance="light"/>
-  <dependencies>
-    <deployment identifier="iOS"/>
-    <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="16087"/>
-    <capability name="Safe area layout guides" minToolsVersion="9.0"/>
-    <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
-  </dependencies>
-  <scenes>
-    <!--View Controller-->
-    <scene sceneID="EXPO-SCENE-1">
-      <objects>
-        <viewController
-          storyboardIdentifier="SplashScreenViewController"
-          id="EXPO-VIEWCONTROLLER-1"
-          sceneMemberID="viewController"
-        >
-          <view
-            key="view"
-            userInteractionEnabled="NO"
-            contentMode="scaleToFill"
-            insetsLayoutMarginsFromSafeArea="NO"
-            id="EXPO-ContainerView"
-            userLabel="ContainerView"
-          >
-            <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-            <subviews>
-              <imageView
-                userInteractionEnabled="NO"
-                contentMode="scaleAspectFill"
-                horizontalHuggingPriority="251"
-                verticalHuggingPriority="251"
-                insetsLayoutMarginsFromSafeArea="NO"
-                image="SplashScreenBackground"
-                translatesAutoresizingMaskIntoConstraints="NO"
-                id="EXPO-SplashScreenBackground"
-                userLabel="SplashScreenBackground"
-              >
-                <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-              </imageView>
-              <imageView
-                clipsSubviews="YES"
-                userInteractionEnabled="NO"
-                contentMode="scaleAspectFit"
-                horizontalHuggingPriority="251"
-                verticalHuggingPriority="251"
-                translatesAutoresizingMaskIntoConstraints="NO"
-                image="SplashScreen"
-                id="EXPO-SplashScreen"
-                userLabel="SplashScreen"
-              >
-                <rect key="frame" x="0.0" y="0.0" width="414" height="736"/>
-              </imageView>
-            </subviews>
-            <constraints>
-              <constraint firstItem="EXPO-SplashScreenBackground" firstAttribute="top" secondItem="EXPO-ContainerView" secondAttribute="top" id="1gX-mQ-vu6"/>
-              <constraint firstItem="EXPO-SplashScreenBackground" firstAttribute="leading" secondItem="EXPO-ContainerView" secondAttribute="leading" id="6tX-OG-Sck"/>
-              <constraint firstItem="EXPO-SplashScreenBackground" firstAttribute="trailing" secondItem="EXPO-ContainerView" secondAttribute="trailing" id="ABX-8g-7v4"/>
-              <constraint firstItem="EXPO-SplashScreenBackground" firstAttribute="bottom" secondItem="EXPO-ContainerView" secondAttribute="bottom" id="jkI-2V-eW5"/>
-              <constraint firstItem="EXPO-SplashScreen" firstAttribute="top" secondItem="EXPO-ContainerView" secondAttribute="top" id="2VS-Uz-0LU"/>
-              <constraint firstItem="EXPO-SplashScreen" firstAttribute="leading" secondItem="EXPO-ContainerView" secondAttribute="leading" id="LhH-Ei-DKo"/>
-              <constraint firstItem="EXPO-SplashScreen" firstAttribute="trailing" secondItem="EXPO-ContainerView" secondAttribute="trailing" id="I6l-TP-6fn"/>
-              <constraint firstItem="EXPO-SplashScreen" firstAttribute="bottom" secondItem="EXPO-ContainerView" secondAttribute="bottom" id="nbp-HC-eaG"/>
-            </constraints>
-            <viewLayoutGuide key="safeArea" id="Rmq-lb-GrQ"/>
-          </view>
-        </viewController>
-        <placeholder placeholderIdentifier="IBFirstResponder" id="EXPO-PLACEHOLDER-1" userLabel="First Responder" sceneMemberID="firstResponder"/>
-      </objects>
-      <point key="canvasLocation" x="140.625" y="129.4921875"/>
-    </scene>
-  </scenes>
-  <resources>
-    <image name="SplashScreen" width="414" height="736"/>
-    <image name="SplashScreenBackground" width="1" height="1"/>
-  </resources>
-</document>
-</file>
-
-<file path="ios/ChatSelf.xcodeproj/xcshareddata/xcschemes/ChatSelf.xcscheme">
-<?xml version="1.0" encoding="UTF-8"?>
-<Scheme
-   LastUpgradeVersion = "1130"
-   version = "1.3">
-   <BuildAction
-      parallelizeBuildables = "YES"
-      buildImplicitDependencies = "YES">
-      <BuildActionEntries>
-         <BuildActionEntry
-            buildForTesting = "YES"
-            buildForRunning = "YES"
-            buildForProfiling = "YES"
-            buildForArchiving = "YES"
-            buildForAnalyzing = "YES">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-               BuildableName = "ChatSelf.app"
-               BlueprintName = "ChatSelf"
-               ReferencedContainer = "container:ChatSelf.xcodeproj">
-            </BuildableReference>
-         </BuildActionEntry>
-      </BuildActionEntries>
-   </BuildAction>
-   <TestAction
-      buildConfiguration = "Debug"
-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES">
-      <Testables>
-         <TestableReference
-            skipped = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "00E356ED1AD99517003FC87E"
-               BuildableName = "ChatSelfTests.xctest"
-               BlueprintName = "ChatSelfTests"
-               ReferencedContainer = "container:ChatSelf.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-      </Testables>
-   </TestAction>
-   <LaunchAction
-      buildConfiguration = "Debug"
-      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
-      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      launchStyle = "0"
-      useCustomWorkingDirectory = "NO"
-      ignoresPersistentStateOnLaunch = "NO"
-      debugDocumentVersioning = "YES"
-      debugServiceExtension = "internal"
-      allowLocationSimulation = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ChatSelf.app"
-            BlueprintName = "ChatSelf"
-            ReferencedContainer = "container:ChatSelf.xcodeproj">
-         </BuildableReference>
-      </BuildableProductRunnable>
-   </LaunchAction>
-   <ProfileAction
-      buildConfiguration = "Release"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      savedToolIdentifier = ""
-      useCustomWorkingDirectory = "NO"
-      debugDocumentVersioning = "YES">
-      <BuildableProductRunnable
-         runnableDebuggingMode = "0">
-         <BuildableReference
-            BuildableIdentifier = "primary"
-            BlueprintIdentifier = "13B07F861A680F5B00A75B9A"
-            BuildableName = "ChatSelf.app"
-            BlueprintName = "ChatSelf"
-            ReferencedContainer = "container:ChatSelf.xcodeproj">
-         </BuildableReference>
-      </BuildableProductRunnable>
-   </ProfileAction>
-   <AnalyzeAction
-      buildConfiguration = "Debug">
-   </AnalyzeAction>
-   <ArchiveAction
-      buildConfiguration = "Release"
-      revealArchiveInOrganizer = "YES">
-   </ArchiveAction>
-</Scheme>
-</file>
-
-<file path="ios/ChatSelf.xcodeproj/project.pbxproj">
-// !$*UTF8*$!
-{
-	archiveVersion = 1;
-	classes = {
-	};
-	objectVersion = 46;
-	objects = {
-
-/* Begin PBXBuildFile section */
-		13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB01A68108700A75B9A /* AppDelegate.mm */; };
-		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
-		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
-		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		96905EF65AED1B983A6B3ABC /* libPods-ChatSelf.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 58EEBF8E8E6FB1BC6CAF49B5 /* libPods-ChatSelf.a */; };
-		B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */; };
-		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
-/* End PBXBuildFile section */
-
-/* Begin PBXFileReference section */
-		008F07F21AC5B25A0029DE68 /* main.jsbundle */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = main.jsbundle; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* ChatSelf.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ChatSelf.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FAF1A68108700A75B9A /* AppDelegate.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = AppDelegate.h; path = ChatSelf/AppDelegate.h; sourceTree = "<group>"; };
-		13B07FB01A68108700A75B9A /* AppDelegate.mm */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.objcpp; name = AppDelegate.mm; path = ChatSelf/AppDelegate.mm; sourceTree = "<group>"; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = ChatSelf/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = ChatSelf/Info.plist; sourceTree = "<group>"; };
-		13B07FB71A68108700A75B9A /* main.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; name = main.m; path = ChatSelf/main.m; sourceTree = "<group>"; };
-		58EEBF8E8E6FB1BC6CAF49B5 /* libPods-ChatSelf.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-ChatSelf.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		6C2E3173556A471DD304B334 /* Pods-ChatSelf.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ChatSelf.debug.xcconfig"; path = "Target Support Files/Pods-ChatSelf/Pods-ChatSelf.debug.xcconfig"; sourceTree = "<group>"; };
-		7A4D352CD337FB3A3BF06240 /* Pods-ChatSelf.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ChatSelf.release.xcconfig"; path = "Target Support Files/Pods-ChatSelf/Pods-ChatSelf.release.xcconfig"; sourceTree = "<group>"; };
-		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = ChatSelf/SplashScreen.storyboard; sourceTree = "<group>"; };
-		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
-		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-ChatSelf/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-/* End PBXFileReference section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		13B07F8C1A680F5B00A75B9A /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				96905EF65AED1B983A6B3ABC /* libPods-ChatSelf.a in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
-
-/* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* ChatSelf */ = {
-			isa = PBXGroup;
-			children = (
-				BB2F792B24A3F905000567C9 /* Supporting */,
-				008F07F21AC5B25A0029DE68 /* main.jsbundle */,
-				13B07FAF1A68108700A75B9A /* AppDelegate.h */,
-				13B07FB01A68108700A75B9A /* AppDelegate.mm */,
-				13B07FB51A68108700A75B9A /* Images.xcassets */,
-				13B07FB61A68108700A75B9A /* Info.plist */,
-				13B07FB71A68108700A75B9A /* main.m */,
-				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-			);
-			name = ChatSelf;
-			sourceTree = "<group>";
-		};
-		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				58EEBF8E8E6FB1BC6CAF49B5 /* libPods-ChatSelf.a */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Libraries;
-			sourceTree = "<group>";
-		};
-		83CBB9F61A601CBA00E9B192 = {
-			isa = PBXGroup;
-			children = (
-				13B07FAE1A68108700A75B9A /* ChatSelf */,
-				832341AE1AAA6A7D00B99B32 /* Libraries */,
-				83CBBA001A601CBA00E9B192 /* Products */,
-				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				D65327D7A22EEC0BE12398D9 /* Pods */,
-				D7E4C46ADA2E9064B798F356 /* ExpoModulesProviders */,
-			);
-			indentWidth = 2;
-			sourceTree = "<group>";
-			tabWidth = 2;
-			usesTabs = 0;
-		};
-		83CBBA001A601CBA00E9B192 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				13B07F961A680F5B00A75B9A /* ChatSelf.app */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-		92DBD88DE9BF7D494EA9DA96 /* ChatSelf */ = {
-			isa = PBXGroup;
-			children = (
-				FAC715A2D49A985799AEE119 /* ExpoModulesProvider.swift */,
-			);
-			name = ChatSelf;
-			sourceTree = "<group>";
-		};
-		BB2F792B24A3F905000567C9 /* Supporting */ = {
-			isa = PBXGroup;
-			children = (
-				BB2F792C24A3F905000567C9 /* Expo.plist */,
-			);
-			name = Supporting;
-			path = ChatSelf/Supporting;
-			sourceTree = "<group>";
-		};
-		D65327D7A22EEC0BE12398D9 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				6C2E3173556A471DD304B334 /* Pods-ChatSelf.debug.xcconfig */,
-				7A4D352CD337FB3A3BF06240 /* Pods-ChatSelf.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
-		D7E4C46ADA2E9064B798F356 /* ExpoModulesProviders */ = {
-			isa = PBXGroup;
-			children = (
-				92DBD88DE9BF7D494EA9DA96 /* ChatSelf */,
-			);
-			name = ExpoModulesProviders;
-			sourceTree = "<group>";
-		};
-/* End PBXGroup section */
-
-/* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* ChatSelf */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ChatSelf" */;
-			buildPhases = (
-				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				FD10A7F022414F080027D42C /* Start Packager */,
-				13B07F871A680F5B00A75B9A /* Sources */,
-				13B07F8C1A680F5B00A75B9A /* Frameworks */,
-				13B07F8E1A680F5B00A75B9A /* Resources */,
-				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
-				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = ChatSelf;
-			productName = ChatSelf;
-			productReference = 13B07F961A680F5B00A75B9A /* ChatSelf.app */;
-			productType = "com.apple.product-type.application";
-		};
-/* End PBXNativeTarget section */
-
-/* Begin PBXProject section */
-		83CBB9F71A601CBA00E9B192 /* Project object */ = {
-			isa = PBXProject;
-			attributes = {
-				LastUpgradeCheck = 1130;
-				TargetAttributes = {
-					13B07F861A680F5B00A75B9A = {
-						LastSwiftMigration = 1250;
-					};
-				};
-			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ChatSelf" */;
-			compatibilityVersion = "Xcode 3.2";
-			developmentRegion = en;
-			hasScannedForEncodings = 0;
-			knownRegions = (
-				en,
-				Base,
-			);
-			mainGroup = 83CBB9F61A601CBA00E9B192;
-			productRefGroup = 83CBBA001A601CBA00E9B192 /* Products */;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (
-				13B07F861A680F5B00A75B9A /* ChatSelf */,
-			);
-		};
-/* End PBXProject section */
-
-/* Begin PBXResourcesBuildPhase section */
-		13B07F8E1A680F5B00A75B9A /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
-				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
-				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXResourcesBuildPhase section */
-
-/* Begin PBXShellScriptBuildPhase section */
-		00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-			);
-			name = "Bundle React Native code and images";
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\n# The project root by default is one level up from the ios directory\nexport PROJECT_ROOT=\"$PROJECT_DIR\"/..\n\nif [[ \"$CONFIGURATION\" = *Debug* ]]; then\n  export SKIP_BUNDLING=1\nfi\nif [[ -z \"$ENTRY_FILE\" ]]; then\n  # Set the entry JS file using the bundler's entry resolution.\n  export ENTRY_FILE=\"$(\"$NODE_BINARY\" -e \"require('expo/scripts/resolveAppEntry')\" $PROJECT_ROOT ios relative | tail -n 1)\"\nfi\n\n`\"$NODE_BINARY\" --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/react-native-xcode.sh'\"`\n\n";
-		};
-		08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-ChatSelf-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-ChatSelf/Pods-ChatSelf-resources.sh",
-				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/EXConstants.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/EXUpdates/EXUpdates.bundle",
-				"${PODS_CONFIGURATION_BUILD_DIR}/React-Core/AccessibilityResources.bundle",
-			);
-			name = "[CP] Copy Pods Resources";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXConstants.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/EXUpdates.bundle",
-				"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AccessibilityResources.bundle",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-ChatSelf/Pods-ChatSelf-resources.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		FD10A7F022414F080027D42C /* Start Packager */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Start Packager";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "if [[ -f \"$PODS_ROOT/../.xcode.env\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env\"\nfi\nif [[ -f \"$PODS_ROOT/../.xcode.env.local\" ]]; then\n  source \"$PODS_ROOT/../.xcode.env.local\"\nfi\n\nexport RCT_METRO_PORT=\"${RCT_METRO_PORT:=8081}\"\necho \"export RCT_METRO_PORT=${RCT_METRO_PORT}\" > `$NODE_BINARY --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/.packager.env'\"`\nif [ -z \"${RCT_NO_LAUNCH_PACKAGER+xxx}\" ] ; then\n  if nc -w 5 -z localhost ${RCT_METRO_PORT} ; then\n    if ! curl -s \"http://localhost:${RCT_METRO_PORT}/status\" | grep -q \"packager-status:running\" ; then\n      echo \"Port ${RCT_METRO_PORT} already in use, packager is either not running or not running correctly\"\n      exit 2\n    fi\n  else\n    open `$NODE_BINARY --print \"require('path').dirname(require.resolve('react-native/package.json')) + '/scripts/launchPackager.command'\"` || echo \"Can't start packager automatically\"\n  fi\nfi\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section */
-		13B07F871A680F5B00A75B9A /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
-				13B07FC11A68108700A75B9A /* main.m in Sources */,
-				B18059E884C0ABDD17F3DC3D /* ExpoModulesProvider.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXSourcesBuildPhase section */
-
-/* Begin XCBuildConfiguration section */
-		13B07F941A680F5B00A75B9A /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 6C2E3173556A471DD304B334 /* Pods-ChatSelf.debug.xcconfig */;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_BITCODE = NO;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"$(inherited)",
-					"FB_SONARKIT_ENABLED=1",
-				);
-				INFOPLIST_FILE = ChatSelf/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                                MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.name.ChatSelf;
-				PRODUCT_NAME = ChatSelf;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Debug;
-		};
-		13B07F951A680F5B00A75B9A /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 7A4D352CD337FB3A3BF06240 /* Pods-ChatSelf.release.xcconfig */;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_MODULES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = ChatSelf/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-                                MARKETING_VERSION = 1.0;
-				OTHER_LDFLAGS = (
-					"$(inherited)",
-					"-ObjC",
-					"-lc++",
-				);
-				PRODUCT_BUNDLE_IDENTIFIER = org.name.ChatSelf;
-				PRODUCT_NAME = ChatSelf;
-				SWIFT_VERSION = 5.0;
-				VERSIONING_SYSTEM = "apple-generic";
-			};
-			name = Release;
-		};
-		83CBBA201A601CBA00E9B192 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				COPY_PHASE_STRIP = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = "/usr/lib/swift $(inherited)";
-				LIBRARY_SEARCH_PATHS = "\"$(inherited)\"";
-				MTL_ENABLE_DEBUG_INFO = YES;
-				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = iphoneos;
-			};
-			name = Debug;
-		};
-		83CBBA211A601CBA00E9B192 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "c++17";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
-				COPY_PHASE_STRIP = YES;
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu99;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
-				LD_RUNPATH_SEARCH_PATHS = "/usr/lib/swift $(inherited)";
-				LIBRARY_SEARCH_PATHS = "\"$(inherited)\"";
-				MTL_ENABLE_DEBUG_INFO = NO;
-				SDKROOT = iphoneos;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-/* End XCBuildConfiguration section */
-
-/* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "ChatSelf" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				13B07F941A680F5B00A75B9A /* Debug */,
-				13B07F951A680F5B00A75B9A /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "ChatSelf" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				83CBBA201A601CBA00E9B192 /* Debug */,
-				83CBBA211A601CBA00E9B192 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-/* End XCConfigurationList section */
-	};
-	rootObject = 83CBB9F71A601CBA00E9B192 /* Project object */;
-}
-</file>
-
-<file path="ios/.gitignore">
-# OSX
-#
-.DS_Store
-
-# Xcode
-#
-build/
-*.pbxuser
-!default.pbxuser
-*.mode1v3
-!default.mode1v3
-*.mode2v3
-!default.mode2v3
-*.perspectivev3
-!default.perspectivev3
-xcuserdata
-*.xccheckout
-*.moved-aside
-DerivedData
-*.hmap
-*.ipa
-*.xcuserstate
-project.xcworkspace
-.xcode.env.local
-
-# Bundle artifacts
-*.jsbundle
-
-# CocoaPods
-/Pods/
-</file>
-
-<file path="ios/.xcode.env">
-# This `.xcode.env` file is versioned and is used to source the environment
-# used when running script phases inside Xcode.
-# To customize your local environment, you can create an `.xcode.env.local`
-# file that is not versioned.
-
-# NODE_BINARY variable contains the PATH to the node executable.
-#
-# Customize the NODE_BINARY variable here.
-# For example, to use nvm with brew, add the following line
-# . "$(brew --prefix nvm)/nvm.sh" --no-use
-export NODE_BINARY=$(command -v node)
-</file>
-
-<file path="ios/Podfile">
-require File.join(File.dirname(`node --print "require.resolve('expo/package.json')"`), "scripts/autolinking")
-require File.join(File.dirname(`node --print "require.resolve('react-native/package.json')"`), "scripts/react_native_pods")
-require File.join(File.dirname(`node --print "require.resolve('@react-native-community/cli-platform-ios/package.json')"`), "native_modules")
-
-require 'json'
-podfile_properties = JSON.parse(File.read(File.join(__dir__, 'Podfile.properties.json'))) rescue {}
-
-ENV['RCT_NEW_ARCH_ENABLED'] = podfile_properties['newArchEnabled'] == 'true' ? '1' : '0'
-ENV['EX_DEV_CLIENT_NETWORK_INSPECTOR'] = '1' if podfile_properties['EX_DEV_CLIENT_NETWORK_INSPECTOR'] == 'true'
-
-platform :ios, podfile_properties['ios.deploymentTarget'] || '13.0'
-install! 'cocoapods',
-  :deterministic_uuids => false
-
-prepare_react_native_project!
-
-# If you are using a `react-native-flipper` your iOS build will fail when `NO_FLIPPER=1` is set.
-# because `react-native-flipper` depends on (FlipperKit,...), which will be excluded. To fix this,
-# you can also exclude `react-native-flipper` in `react-native.config.js`
-#
-# ```js
-# module.exports = {
-#   dependencies: {
-#     ...(process.env.NO_FLIPPER ? { 'react-native-flipper': { platforms: { ios: null } } } : {}),
-#   }
-# }
-# ```
-flipper_config = FlipperConfiguration.disabled
-if ENV['NO_FLIPPER'] == '1' then
-  # Explicitly disabled through environment variables
-  flipper_config = FlipperConfiguration.disabled
-elsif podfile_properties.key?('ios.flipper') then
-  # Configure Flipper in Podfile.properties.json
-  if podfile_properties['ios.flipper'] == 'true' then
-    flipper_config = FlipperConfiguration.enabled(["Debug", "Release"])
-  elsif podfile_properties['ios.flipper'] != 'false' then
-    flipper_config = FlipperConfiguration.enabled(["Debug", "Release"], { 'Flipper' => podfile_properties['ios.flipper'] })
-  end
-end
-
-target 'ChatSelf' do
-  use_expo_modules!
-  config = use_native_modules!
-
-  use_frameworks! :linkage => podfile_properties['ios.useFrameworks'].to_sym if podfile_properties['ios.useFrameworks']
-  use_frameworks! :linkage => ENV['USE_FRAMEWORKS'].to_sym if ENV['USE_FRAMEWORKS']
-
-  # Flags change depending on the env values.
-  flags = get_default_flags()
-
-  use_react_native!(
-    :path => config[:reactNativePath],
-    :hermes_enabled => podfile_properties['expo.jsEngine'] == nil || podfile_properties['expo.jsEngine'] == 'hermes',
-    :fabric_enabled => flags[:fabric_enabled],
-    # An absolute path to your application root.
-    :app_path => "#{Pod::Config.instance.installation_root}/..",
-    # Note that if you have use_frameworks! enabled, Flipper will not work if enabled
-    :flipper_configuration => flipper_config
-  )
-
-  post_install do |installer|
-    react_native_post_install(
-      installer,
-      config[:reactNativePath],
-      # Set `mac_catalyst_enabled` to `true` in order to apply patches
-      # necessary for Mac Catalyst builds
-      :mac_catalyst_enabled => false
-    )
-    __apply_Xcode_12_5_M1_post_install_workaround(installer)
-
-    # This is necessary for Xcode 14, because it signs resource bundles by default
-    # when building for devices.
-    installer.target_installation_results.pod_target_installation_results
-      .each do |pod_name, target_installation_result|
-      target_installation_result.resource_bundle_targets.each do |resource_bundle_target|
-        resource_bundle_target.build_configurations.each do |config|
-          config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
-        end
-      end
-    end
-  end
-
-  post_integrate do |installer|
-    begin
-      expo_patch_react_imports!(installer)
-    rescue => e
-      Pod::UI.warn e
-    end
-  end
-end
-</file>
-
-<file path="ios/Podfile.properties.json">
-{
-  "expo.jsEngine": "hermes"
-}
 </file>
 
 <file path=".gitattributes">
@@ -1290,32 +108,6 @@ module.exports = function(api) {
     presets: ['babel-preset-expo']
   };
 };
-</file>
-
-<file path="eas.json">
-{
-  "cli": {
-    "version": ">= 3.10.2"
-  },
-  "build": {
-    "development": {
-      "distribution": "internal",
-      "android": {
-        "gradleCommand": ":app:assembleDebug"
-      },
-      "ios": {
-        "buildConfiguration": "Debug"
-      }
-    },
-    "preview": {
-      "distribution": "internal"
-    },
-    "production": {}
-  },
-  "submit": {
-    "production": {}
-  }
-}
 </file>
 
 <file path="index.js">
@@ -1336,6 +128,43 @@ const { getDefaultConfig } = require('expo/metro-config');
 module.exports = getDefaultConfig(__dirname);
 </file>
 
+<file path="Components/Dialog.jsx">
+import { Boton } from "./Boton";
+import { Modal, View, Text, TextInput, BackHandler } from "react-native";
+import { useState, useEffect } from "react";
+
+export function Dialog({ visible, Guardar, estilo, Cancelar, idEntry, setName }) {
+    useEffect(()=>{
+        if(!visible) return;
+        const backHandler = BackHandler.addEventListener("hardwareBackPress",()=>{
+            console.log("Atras")
+            Cancelar();
+            return true;
+        });
+        return ()=> backHandler.remove();
+    },[visible,Cancelar])
+
+
+    return (
+        <Modal visible={visible} onRequestClose={Cancelar}>
+            <View style={estilo.dialog}>
+                <View>
+                    <Text style={estilo.dialog.text}>Desea guardar?</Text>
+                </View>
+                <View style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                    <Text style={estilo.dialog.text}>Nombre del archivo</Text>
+                    <TextInput style={estilo.dialog.textInput} placeholder={idEntry} onChangeText={(val) => setName(val)}></TextInput>
+                </View>
+                <View style={estilo.dialog.butonCont}>
+                    <Boton text="Aceptar" onPress={Guardar} style={estilo.dialog.buton} />
+                    <Boton text="Cancelar" onPress={Cancelar} style={estilo.dialog.buton} />
+                </View>
+            </View>
+        </Modal>
+    )
+}
+</file>
+
 <file path="Components/Input.jsx">
 import { View,Text, TextInput, Button } from "react-native";
 import { useContext, useState } from "react";
@@ -1354,21 +183,6 @@ export function Input(){
 }
 </file>
 
-<file path="App.js">
-import React from 'react';
-import { ContProvider } from './Context/Contexto';
-import { Root } from './Root';
-
-export default function App() {
-  // let {modal} = useContext(Contexto)
-  return (
-    <ContProvider>
-      <Root/>
-   </ContProvider>
-  );
-}
-</file>
-
 <file path="Components/Boton.jsx">
 import { View, Text, TouchableOpacity } from "react-native"
 import { useContext } from "react"
@@ -1384,11 +198,63 @@ export function Boton({text,style,onPress,onLongPress,dis = false}){
 }
 </file>
 
+<file path="App.js">
+import React, {useEffect} from 'react';
+import { ContProvider } from './Context/Contexto';
+import { Root } from './Root';
+import * as SplashScreen from 'expo-splash-screen';
+
+SplashScreen.preventAutoHideAsync();
+
+export default function App() {
+  useEffect(() => {
+    async function prepareApp() {
+      try {
+        // Aquí puedes precargar fuentes, verificar sesiones o cargar datos iniciales si lo necesitas
+        // await cargaDeDatos();
+      } catch (e) {
+        console.warn(e);
+      } finally {
+        // 2. Ocultamos el splash screen una vez que la app está lista para mostrarse
+        await SplashScreen.hideAsync();
+      }
+    }
+
+    prepareApp();
+  }, []);
+  // let {modal} = useContext(Contexto)
+  return (
+    <ContProvider>
+      <Root/>
+   </ContProvider>
+  );
+}
+</file>
+
+<file path="eas.json">
+{
+  "cli": {
+    "version": ">= 10.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {}
+  }
+}
+</file>
+
 <file path="Components/Entry.jsx">
 import { Text, TextInput, View,Modal, TouchableOpacity,Alert, ToastAndroid } from "react-native"
 import { estilo } from "./estilo"
 import { useContext, useEffect, useState } from "react"
 import { Contexto } from "../Context/Contexto"
+import { Dialog } from "./Dialog"
 import { Boton } from "./Boton"
 import { func } from "prop-types"
 
@@ -1402,6 +268,10 @@ export function Entry({idEntry}){
         // console.log(typeof idEntry,idEntry)
     },[])
 
+    useEffect(()=>{
+        console.log("Cancelarr")
+    },[getDialog])
+
     function abrir(){
         showModal(1,idEntry)
     }
@@ -1413,7 +283,7 @@ export function Entry({idEntry}){
 
     }
     function eliminar(){
-        showModal(-1)
+        // showModal(-1)
         Alert.alert("opciones","Seleccione la opcion que desea",[
             {
                 text:"Eliminar",
@@ -1429,27 +299,15 @@ export function Entry({idEntry}){
                 style:"cancel"
             },
         ])
-        showModal(0)
+        // showModal(0)
     }
     return(
-        <TouchableOpacity onPress={abrir} onLongPress={eliminar}>
-            <Text style={estilo.entry} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
-            <Modal visible = {getDialog}>
-                <View style = {estilo.dialog}>
-                    <View>
-                        <Text style={estilo.dialog.text}>Desea guardar?</Text>
-                    </View>
-                    <View style={{display:'flex',justifyContent:'center',alignItems:'center'}}>
-                        <Text style={estilo.dialog.text}>Nombre del archivo</Text>
-                        <TextInput style={estilo.dialog.textInput} placeholder = {idEntry} onChangeText={(val) => setName(val)}></TextInput>
-                    </View>
-                    <View style = {estilo.dialog.butonCont}>
-                        <Boton text="Aceptar" onPress={()=> Rename(getName)} style = {estilo.dialog.buton}/>
-                        <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
-                    </View>
-                </View>
-            </Modal>
-        </TouchableOpacity>
+        <View>
+            <TouchableOpacity onPress={abrir} onLongPress={eliminar}>
+                <Text style={estilo.entry} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
+            </TouchableOpacity>
+            <Dialog Guardar={()=> Rename(getName)} visible = {getDialog} estilo={estilo} Cancelar={()=> setDialog(false)}idEntry={idEntry} setName={setName}/>
+        </View>
     )
 }
 </file>
@@ -1513,6 +371,7 @@ dist/
 
 Resources/
 android/
+ios/ 
 patches/
 </file>
 
@@ -1525,9 +384,10 @@ import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
 import { Input } from "./Components/Input"
 import * as Linking from "expo-linking"
+import { Dialog } from "./Components/Dialog";
 
 export  function Root(){
-    let {modal,entries,getFile,ImportFromUri} = useContext(Contexto)
+    let {modal,entries,getFile,ImportFromUri, getImportDialog, setImportDialog, getImportFileName,setImportFileName, ConfirmImport} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
 
@@ -1577,7 +437,8 @@ export  function Root(){
             <ScrollView>
                 {entradas}
             </ScrollView>
-        {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
+            {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
+            <Dialog visible={getImportDialog} Cancelar={()=>setImportDialog(false)} estilo={estilo} idEntry={getImportFileName} setName={setImportFileName} Guardar={ConfirmImport}/>
         </View>
     </>
     )
@@ -1587,8 +448,8 @@ export  function Root(){
 <file path="Components/TakeImage.jsx">
 import { useEffect, useState, useRef } from "react";
 import { PermissionsAndroid, TextInput, TouchableOpacity,Text, Image, Alert, View, ToastAndroid } from "react-native";
-import  {Camera } from 'expo-camera'
-import { estilo } from "./estilo";
+import { Camera, CameraView, useCameraPermissions } from 'expo-camera';
+import { estilo, ButtonColor } from "./estilo";
 import { Boton } from "./Boton";
 import { camStyle } from "./camStyle"
 import * as ImagePicker from "expo-image-picker"
@@ -1655,11 +516,14 @@ export function TakeImage({picture}){
     return(
         <View>
             <View style={{display:"flex",flexDirection:"row",justifyContent:"center", alignItems:"center"}}>
-                <Camera ref={camRef} type={Camera.Constants.Type.back} style = {estilo.camPrev}>
+                <CameraView ref={camRef} facing="back" style = {estilo.camPrev}>
                     <Boton text={"X"} style={estilo.camPrev.botonCerrar} onPress={quit}/>
-                    <Boton text={"O"} style={estilo.camPrev.botonFoto} onPress={Foto} onLongPress={Galery}/>
+                    {/* <Boton text={"O"} style={estilo.camPrev.botonFoto} onPress={Foto} onLongPress={Galery}/> */}
+                    <TouchableOpacity onPress={Foto} style={estilo.camPrev.botonFoto}>
+                        <View style={{backgroundColor:ButtonColor,width:50, height:50, borderRadius:50}}/>
+                    </TouchableOpacity>
                     <Boton text={"G"} style={estilo.camPrev.botonGaleria} onPress={Galery}/>
-                </Camera>
+                </CameraView>
             </View>
         </View>
     )        
@@ -1673,7 +537,7 @@ let ancho = Dimensions.get('screen').width
 
 export function Picture({src,Delete,Share,ky}){
     function dialog(){
-        Alert.alert("Eliminar entrada?","esta por eliminar esta entrada",[
+        Alert.alert("Compartir","Desea compartir esta imagen?",[
             // {
             //     text:"Eliminar",
             //     onPress:() => Delete(ky),
@@ -1702,34 +566,37 @@ export function Picture({src,Delete,Share,ky}){
 
 <file path="Context/Contexto.jsx">
 import { createContext, useState, useEffect } from "react";
-import {Alert, ToastAndroid} from 'react-native'
-import * as FileSystem from 'expo-file-system'
+import { Alert, ToastAndroid } from 'react-native'
+import * as FileSystem from 'expo-file-system/legacy'
 
 import * as DocumentPicker from "expo-document-picker"
 
 export let Contexto = createContext()
 
-export function ContProvider({children}) {
-    let [getVal,setVal] = useState("")
-    let [getModal,setModal] = useState(0)
-    let [getCantEntries,setCantEntries] = useState(0)
+export function ContProvider({ children }) {
+    let [getVal, setVal] = useState("")
+    let [getModal, setModal] = useState(0)
+    let [getCantEntries, setCantEntries] = useState(0)
     let [getEntries, setEntries] = useState([])
-    let [getFile,setFile] = useState("")
-    
-    
-    useEffect(() =>{
-        if(!getModal){
+    let [getFile, setFile] = useState("")
+    let [getImportDialog, setImportDialog] = useState(false);
+    let [getPendingImportChat, setPendingImportChat] = useState(null);
+    let [getImportFileName, setImportFileName] = useState("");
+
+
+    useEffect(() => {
+        if (!getModal) {
             FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
-            .then((res) => {
-                console.log("archivos", res)
-                let arr = res.filter((item) => item.endsWith(".txt"))
-                setCantEntries(arr.length)
-                setEntries(arr)
-            })
-            .catch((e) => console.log(e))
+                .then((res) => {
+                    console.log("archivos", res)
+                    let arr = res.filter((item) => item.endsWith(".txt"))
+                    setCantEntries(arr.length)
+                    setEntries(arr)
+                })
+                .catch((e) => console.log(e))
         }
-    },[getModal])
-    
+    }, [getModal])
+
 
     async function ImportFromUri(uri) {
         try {
@@ -1771,41 +638,71 @@ export function ContProvider({children}) {
                     newChat.push(arr[index]);
                 }
             }
+            
+            setPendingImportChat(newChat);
+            setImportFileName(cleanName);
+            setImportDialog(true);
 
-            const noteName = `${cleanName}.txt`;
-            const path = `${FileSystem.documentDirectory}${noteName}`;
-            await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
+            // const noteName = `${cleanName}.txt`;
+            // const path = `${FileSystem.documentDirectory}${noteName}`;
+            // await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
 
-            // Actualizamos la lista de notas inmediatamente
-            setEntries((prev) => {
-                if (!prev.includes(noteName)) {
-                    const updated = [...prev, noteName];
-                    setCantEntries(updated.length);
-                    return updated;
-                }
-                return prev;
-            });
+            // // Actualizamos la lista de notas inmediatamente
+            // setEntries((prev) => {
+            //     if (!prev.includes(noteName)) {
+            //         const updated = [...prev, noteName];
+            //         setCantEntries(updated.length);
+            //         return updated;
+            //     }
+            //     return prev;
+            // });
 
-            ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
+            // ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
 
         } catch (error) {
             Alert.alert("Error al abrir el archivo", `${error.message || error}`);
         }
     }
 
-    async function ImportJson(){
+    async function ConfirmImport(){
+        if(!getImportFileName || getImportFileName.trim() === ""){
+            ToastAndroid.show("Ingresa un nombre valido");
+            return
+        }
+        const noteName = getImportFileName.endsWith(".txt") ? getImportFileName.trim() : `${getImportFileName.trim()}.txt`;
+        const path = `${FileSystem.documentDirectory}${noteName}`
         try{
+            await FileSystem.writeAsStringAsync(path,JSON.stringify(getPendingImportChat));
+            setEntries((prev) =>{
+                if(!prev.includes(noteName)){
+                    const updated = [...prev,noteName];
+                    setCantEntries(updated.length);
+                    return updated;
+                }
+                return prev;
+            });
+            ToastAndroid.show("Archivo importado con exito", ToastAndroid.SHORT);
+            setImportDialog(false);
+            setPendingImportChat(null);
+            setImportFileName("");
+        } catch(err){
+            Alert.alert("Error:", "No se pudo guardar la nota");
+        }
+    }
+
+    async function ImportJson() {
+        try {
             // openFileDialog
             const result = await DocumentPicker.getDocumentAsync({
-                type:'application/json',
+                type: 'application/json',
                 copyToCacheDirectory: true
             });
-            if(result.canceled){
+            if (result.canceled) {
                 return;
             }
             //obtener el nombre del documento
-            const selectedFile = (result.assets && result.assets.length > 0) 
-                ? result.assets[0] 
+            const selectedFile = (result.assets && result.assets.length > 0)
+                ? result.assets[0]
                 : result;
 
             if (!selectedFile || !selectedFile.uri) {
@@ -1818,15 +715,15 @@ export function ContProvider({children}) {
                 encoding: FileSystem.EncodingType.UTF8,
             });
             const arr = JSON.parse(content);
-            if(!Array.isArray(arr)){
+            if (!Array.isArray(arr)) {
                 Alert.alert("Error, el archivo no tiene un formato valido");
                 return;
             }
             let newChat = []
-            for(let index = 0; index < arr.length; index++){
-                if(arr[index].startsWith("|~|")){
-                    const rawB64 = arr[index].replace("|~|","");
-                    const imageName = `img_${fileName.replace(".chs","")}${index}.jpg`;
+            for (let index = 0; index < arr.length; index++) {
+                if (arr[index].startsWith("|~|")) {
+                    const rawB64 = arr[index].replace("|~|", "");
+                    const imageName = `img_${fileName.replace(".chs", "")}${index}.jpg`;
                     const imagePath = `${FileSystem.documentDirectory}${imageName}`;
                     await FileSystem.writeAsStringAsync(imagePath, rawB64, {
                         encoding: FileSystem.EncodingType.Base64,
@@ -1837,10 +734,10 @@ export function ContProvider({children}) {
                 }
             }
             //guardar la nota reconstruida
-            const noteName = fileName.replace(".json",".txt").replace(/\s+/g, '_');
+            const noteName = fileName.replace(".json", ".txt").replace(/\s+/g, '_');
             const path = `${FileSystem.documentDirectory}${noteName}`;
-            await FileSystem.writeAsStringAsync(path,JSON.stringify(newChat));
-            ToastAndroid.show("Nota importada con exito",ToastAndroid.SHORT);
+            await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
+            ToastAndroid.show("Nota importada con exito", ToastAndroid.SHORT);
             setEntries((prevEntries) => {
                 if (!prevEntries.includes(noteName)) {
                     const updatedList = [...prevEntries, noteName];
@@ -1849,78 +746,82 @@ export function ContProvider({children}) {
                 }
                 return prevEntries;
             });
-        }catch(Err){
-            Alert.alert(`Ocurrio un problema: ${Err}` );
+        } catch (Err) {
+            Alert.alert(`Ocurrio un problema: ${Err}`);
         }
     }
 
-    async function RenameFile(idEntry, newName){
+    async function RenameFile(idEntry, newName) {
         //Paso 1: Renombrar archivo
         await FileSystem.moveAsync({
-            from:`${FileSystem.documentDirectory}${idEntry}`,
-            to:`${FileSystem.documentDirectory}${newName}.txt`
+            from: `${FileSystem.documentDirectory}${idEntry}`,
+            to: `${FileSystem.documentDirectory}${newName}.txt`
         });
         //Paso 2: Renombrar imagenes
         const res = await FileSystem.readAsStringAsync(`${FileSystem.documentDirectory + newName}.txt`); //leer el archivo nuveo
         const arr = JSON.parse(res);    //array de string
-        for(let index = 0; index< arr.length; index++){
+        for (let index = 0; index < arr.length; index++) {
             //buscar imagenes
-            if(arr[index].startsWith("|~|")){
+            if (arr[index].startsWith("|~|")) {
                 //renombrar imagen
                 await FileSystem.moveAsync({
-                    from: `${FileSystem.documentDirectory}${arr[index].replace("|~|","")}`,
-                    to:`${FileSystem.documentDirectory}img_${newName}${index}.jpg`
+                    from: `${FileSystem.documentDirectory}${arr[index].replace("|~|", "")}`,
+                    to: `${FileSystem.documentDirectory}img_${newName}${index}.jpg`
                 })
                 arr[index] = `|~|img_${newName}${index}.jpg`
             }
             //Paso 3: Renombrar referencias
         }
         //Paso 4: Guardar el archivo de nuevo
-        await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${newName}.txt`,JSON.stringify(arr));
+        await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${newName}.txt`, JSON.stringify(arr));
         setEntries(arr);
-        
-        ToastAndroid.show(`Operacion realizada con exito`,ToastAndroid.SHORT);
+
+        ToastAndroid.show(`Operacion realizada con exito`, ToastAndroid.SHORT);
     }
 
-    function showModal(val,file=""){
+    function showModal(val, file = "") {
         setFile(file)
         setModal(val)
+        console.log("showModal",val)
     }
-    
 
 
-    function Delete(item){
-        FileSystem.readDirectoryAsync(FileSystem.documentDirectory)
-        .then((r) =>{
-            console.log(r, "item", item.replace(".txt",""))
-            arr = r.filter((file) => file.includes(item.trim().replace(".txt","")))
-            arr.map((file) =>{
-                FileSystem.deleteAsync(FileSystem.documentDirectory + file)
-                .then(()=> console.log("se borro el archivo" + file))
-                let arr = getEntries
-                arr.splice(arr.indexOf(item),1)
-                setEntries(arr)
-                setCantEntries(arr.length)
+
+    async function Delete(item) {
+        let file = await FileSystem.readDirectoryAsync(FileSystem.documentDirectory);
+        const arrFilt = file.filter((file) => file.includes(item.trim().replace(".txt", "")));
+        console.log(arrFilt, "item", item.replace(".txt", ""))
+        arrFilt.map((file) => {
+            FileSystem.deleteAsync(FileSystem.documentDirectory + file)
+                .then(() => console.log("se borro el archivo" + file))
                 // console.log("entradas",getEntries)
             })
-        })
+        let arr = getEntries.filter((item) => item !== item);
+        // arr.splice(arr.indexOf(item), 1)
+        setEntries(arr)
+        setCantEntries(arr.length)
     }
 
-    return(
-        <Contexto.Provider value={{
-            modal: getModal,
-            showModal:showModal,
-            cantEntries:+getCantEntries,
-            entries:getEntries,
-            Delete:Delete,
-            getFile:getFile,
-            ImportJson:ImportJson,
-            ImportFromUri:ImportFromUri,
-            RenameFile:RenameFile,
-            }}>
-            {children}
-        </Contexto.Provider>
-    )
+return (
+    <Contexto.Provider value={{
+        modal: getModal,
+        showModal: showModal,
+        cantEntries: +getCantEntries,
+        entries: getEntries,
+        Delete: Delete,
+        getFile: getFile,
+        ImportJson: ImportJson,
+        ImportFromUri: ImportFromUri,
+        RenameFile: RenameFile,
+        getImportDialog:getImportDialog,
+        setImportDialog,setImportDialog,
+        getImportFileName:getImportFileName,
+        setImportFileName:setImportFileName,
+        ConfirmImport:ConfirmImport,
+    }}>
+        {children}
+    </Contexto.Provider>
+)
 }
 </file>
 
@@ -2078,6 +979,7 @@ export let estilo = StyleSheet.create({
             bottom:altoWin*0.05,
             alignSelf:"center",
             alignItems:"center",
+            justifyContent:"center",
             textAlignVertical:"center",
             font:{
                 fontSize:50
@@ -2126,6 +1028,11 @@ export let estilo = StyleSheet.create({
     "slug": "ChatSelf",
     "icon": "./assets/icon.png",
     "version": "1.0.7",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "plugins": [
       [
         "expo-image-picker",
@@ -2138,12 +1045,16 @@ export let estilo = StyleSheet.create({
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 34,
-            "targetSdkVersion": 34,
-            "buildToolsVersion": "34.0.0"
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0",
+            "gradleProperties": {
+              "org.gradle.jvmargs": "-Xmx4g -XX:MaxMetaspaceSize=1024m -XX:+HeapDumpOnOutOfMemoryError"
+            }
           }
         }
-      ]
+      ],
+      "expo-splash-screen"
     ],
     "extra": {
       "eas": {
@@ -2177,6 +1088,9 @@ export let estilo = StyleSheet.create({
           ]
         }
       ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.inged.chatSelf"
     }
   }
 }
@@ -2185,57 +1099,60 @@ export let estilo = StyleSheet.create({
 <file path="package.json">
 {
   "name": "chatself",
-  "version": "1.1.19",
-  "main": "index.js",
+  "version": "1.1.20",
+  "main": "node_modules/expo/AppEntry.js",
   "scripts": {
-    "start": "expo start --dev-client",
+    "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web",
-    "postinstall": "patch-package"
+    "web": "expo start --web"
   },
   "dependencies": {
-    "cameraview": "file:./cameraview",
-    "eas-cli": "^3.13.2",
-    "expo": "~48.0.21",
-    "expo-camera": "~13.2.1",
-    "expo-cli": "^6.3.7",
-    "expo-document-picker": "~11.2.2",
-    "expo-file-system": "~15.2.2",
-    "expo-image-loader": "~4.1.1",
-    "expo-image-picker": "~14.1.1",
-    "expo-linking": "~4.0.1",
-    "expo-sharing": "^11.2.2",
-    "expo-splash-screen": "~0.18.2",
-    "expo-status-bar": "~1.4.4",
-    "react": "18.2.0",
-    "react-dom": "^18.2.0",
-    "react-native": "0.71.14",
-    "react-native-share": "^8.2.2",
-    "react-native-web": "~0.18.11",
-    "expo-build-properties": "~0.6.0"
+    "@expo/metro-runtime": "~57.0.16",
+    "expo": "^57.0.27",
+    "expo-build-properties": "~57.0.22",
+    "expo-camera": "~57.0.6",
+    "expo-document-picker": "~57.0.3",
+    "expo-file-system": "~57.0.7",
+    "expo-image-picker": "~57.0.20",
+    "expo-linking": "~7.0.0",
+    "expo-media-library": "~57.0.5",
+    "expo-network": "~57.0.2",
+    "expo-sharing": "~57.0.22",
+    "expo-splash-screen": "~57.0.10",
+    "expo-status-bar": "~57.0.1",
+    "prop-types": "^15.8.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-gesture-handler": "~2.32.0",
+    "react-native-reanimated": "4.5.1",
+    "react-native-svg": "15.15.4",
+    "react-native-view-shot": "5.1.0",
+    "react-native-web": "^0.21.2",
+    "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
     "@babel/core": "^7.20.0",
-    "@expo/ngrok": "^4.1.3",
-    "patch-package": "^8.0.1"
+    "@expo/ngrok": "^4.1.3"
   },
   "private": true
 }
 </file>
 
 <file path="Components/MyModal.jsx">
-import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Modal, Alert, Share, KeyboardAvoidingView} from "react-native"
+import { Text, TextInput, View, ScrollView,BackHandler,  ToastAndroid, Platform,  Alert,  KeyboardAvoidingView} from "react-native"
 // import Share from 'react-native-share'
-import {Buffer} from 'buffer'
+// import {Buffer} from 'buffer'
 import { useContext, useEffect, useState, useRef } from "react"
 import { estilo,BgColor,ButtonColor } from "./estilo"
 import { Contexto } from "../Context/Contexto"
 import { Boton } from "./Boton"
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
 import * as Sharing from 'expo-sharing'
 import { TakeImage } from "./TakeImage"
 import { Picture } from "./Picture"
+import { Dialog } from "./Dialog"
 
 export function MyModal({idEntry}){             
     // idEntry es el nombre del archivo que vamos a abrir
@@ -2569,7 +1486,8 @@ export function MyModal({idEntry}){
             {getCamDialog
             ? <TakeImage picture={Pic}/>
             :<></>}
-            <Modal visible = {getDialog}>
+            <Dialog visible={getDialog} Guardar={Guardar} estilo={estilo} Cancelar={()=>showModal(false)} idEntry={idEntry} setName={setName}/>
+            {/* <Modal visible = {getDialog}>
                 <View style = {estilo.dialog}>
                     <View>
                         <Text style={estilo.dialog.text}>Desea guardar?</Text>
@@ -2583,7 +1501,7 @@ export function MyModal({idEntry}){
                         <Boton text="Cancelar" onPress={() => showModal(0)} style = {estilo.dialog.buton}/>
                     </View>
                 </View>
-            </Modal>
+            </Modal> */}
         </KeyboardAvoidingView>
     )
 }
