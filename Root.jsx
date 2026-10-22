@@ -1,6 +1,6 @@
 import { useState,useContext, useEffect} from "react";
 import { Contexto } from "./Context/Contexto";
-import { ScrollView, View,PermissionsAndroid, Alert } from "react-native";
+import { ScrollView, View,PermissionsAndroid, Alert,Text } from "react-native";
 import { Entry } from "./Components/Entry";
 import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
@@ -28,14 +28,14 @@ export  function Root(){
         return ()=> subscripion.remove();
     },[])
 
-    useEffect(() => {
-        // console.log("camboEntradas", entries.length)
-        let arr = []
-        entries.map((item) =>{
-            arr.push(<Entry idEntry={item} key={item}/>)
-        })
-        setEntradas(arr)
-    },[entries])
+    // useEffect(() => {
+    //     // console.log("camboEntradas", entries.length)
+    //     let arr = []
+    //     entries.map((item) =>{
+    //         arr.push(<Entry idEntry={item} key={item}/>)
+    //     })
+    //     setEntradas(arr)
+    // },[entries])
     useEffect(() => {
         try{
             PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_PHONE_NUMBERS)
@@ -56,9 +56,13 @@ export  function Root(){
     return(        
     <>
         <View style ={estilo.view}>
+            <Text style={{alignSelf:"center",marginTop:20, borderBottomColor:"#000",borderBottomWidth:3,width:"100%",textAlign:"center"}}>Chats</Text>
             <ScrollView>
-                {entradas}
-            </ScrollView>
+                    {/* Mapeamos el array entries directamente aquí usando el nombre como key única */}
+                    {entries && entries.map((item) => (
+                        <Entry idEntry={item} key={item} />
+                    ))}
+                </ScrollView>
             {modal > 0 ? <MyModal idEntry={getFile}/>: <Input/>}
             <Dialog visible={getImportDialog} Cancelar={()=>setImportDialog(false)} estilo={estilo} idEntry={getImportFileName} setName={setImportFileName} Guardar={ConfirmImport}/>
         </View>

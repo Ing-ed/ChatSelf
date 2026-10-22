@@ -76,22 +76,6 @@ export function ContProvider({ children }) {
             setImportFileName(cleanName);
             setImportDialog(true);
 
-            // const noteName = `${cleanName}.txt`;
-            // const path = `${FileSystem.documentDirectory}${noteName}`;
-            // await FileSystem.writeAsStringAsync(path, JSON.stringify(newChat));
-
-            // // Actualizamos la lista de notas inmediatamente
-            // setEntries((prev) => {
-            //     if (!prev.includes(noteName)) {
-            //         const updated = [...prev, noteName];
-            //         setCantEntries(updated.length);
-            //         return updated;
-            //     }
-            //     return prev;
-            // });
-
-            // ToastAndroid.show("Archivo .chs abierto con éxito", ToastAndroid.SHORT);
-
         } catch (error) {
             Alert.alert("Error al abrir el archivo", `${error.message || error}`);
         }
@@ -229,7 +213,7 @@ export function ContProvider({ children }) {
                 .then(() => console.log("se borro el archivo" + file))
                 // console.log("entradas",getEntries)
             })
-        let arr = getEntries.filter((item) => item !== item);
+        let arr = getEntries.filter((itemArr) => itemArr !== item);
         // arr.splice(arr.indexOf(item), 1)
         setEntries(arr)
         setCantEntries(arr.length)

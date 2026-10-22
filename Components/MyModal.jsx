@@ -31,6 +31,7 @@ export function MyModal({idEntry}){
         try{
             if(idEntry != ""){
                 setName(idEntry)
+                console.log("Abriendo ",idEntry)
                 FileSystem.readAsStringAsync(FileSystem.documentDirectory + idEntry)
                 .then((res) => {
                     ToastAndroid.show(`Abriendo ${FileSystem.documentDirectory + idEntry}`,ToastAndroid.SHORT);
@@ -86,14 +87,15 @@ export function MyModal({idEntry}){
                 setChatCount(chat.length)
                 setChat(chat)
             })
-            .catch((e) => setFile("se produjo un error al leer el archivo"))
+            .catch((e) => console.log("se produjo un error al leer el archivo", FileSystem.documentDirectory + idEntry))
         } 
         let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
-            if(getDialog){
-                setDialog(0)
-            } else {
-                setDialog(true)
-            }
+            // if(getDialog){
+            //     setDialog(0)
+            // } else {
+            //     setDialog(true)
+            // }
+            showModal(false);
             return true
         })
         return () => backhandler.remove()
@@ -101,6 +103,48 @@ export function MyModal({idEntry}){
         Alert.alert(`Error; ${err}`);
     }
     },[]);
+
+
+    async function autoSave(updatedChat) {
+        // Si no hay un nombre definido (es una nota nueva), generamos uno automático único
+        let currentName = getName;
+        console.log(currentName)
+        if (!currentName || currentName.trim() === "") {
+            const date = new Date();
+            currentName = `Nota_${date.getFullYear()}${String(date.getMonth() + 1).padStart(2, '0')}${String(date.getDate()).padStart(2, '0')}_${String(date.getHours()).padStart(2, '0')}${String(date.getMinutes()).padStart(2, '0')}${String(date.getSeconds()).padStart(2, '0')}.txt`;
+            setName(currentName);
+        } else if (!currentName.endsWith(".txt")) {
+            currentName = `${currentName.trim()}.txt`;
+        }
+
+        try {
+            // Procesamos los nombres de las imágenes locales si vienen de la cámara/galería
+            let processedChat = [...updatedChat];
+            for (let index = 0; index < processedChat.length; index++) {
+                let item = processedChat[index];
+                if (typeof item === "string" && item.startsWith("|~|") && item.includes("file")) {
+                    const rawPath = item.replace("|~|", "").split("|")[0];
+                    const timePart = item.replace("|~|", "").split("|")[1] || GetHour();
+                    const permanentName = `img_${currentName.replace(".txt", "")}_${index}.jpg`;
+                    const permanentPath = `${FileSystem.documentDirectory}${permanentName}`;
+
+                    // Movemos o copiamos la imagen temporal al directorio definitivo
+                    await FileSystem.copyAsync({
+                        from: rawPath,
+                        to: permanentPath
+                    });
+
+                    processedChat[index] = `|~|${permanentName}|${timePart}`;
+                }
+            }
+
+            // Escribimos el archivo físicamente en el storage
+            await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}${currentName}`, JSON.stringify(processedChat));
+            console.log("Autoguardado exitoso:", currentName);
+        } catch (error) {
+            console.log("Error en autoguardado:", error);
+        }
+    }
     
     //usar las referencias para guardar los cambios
     function Guardar(){
@@ -175,14 +219,14 @@ export function MyModal({idEntry}){
             for (const item of getChatText) {
                 if (typeof item === "string" && item.startsWith("|~|")) {
                     try {
-                        const imageName = item.replace("|~|", "");
+                        const imageName = item.replace("|~|", "").split("|")[0];
                         const b64 = await FileSystem.readAsStringAsync(
                             `${FileSystem.documentDirectory}${imageName}`,
                             { encoding: FileSystem.EncodingType.Base64 }
                         );
                         arr.push(`|~|${b64}`);
                     } catch (err) {
-                        Alert.alert("Error", `Error al leer la imagen: ${err}`);
+                        Alert.alert("Error", `Error al leer la imagen ${item.replace("|~|", "")}: ${err}`);
                     }
                 } else {
                     arr.push(item);
@@ -232,12 +276,13 @@ export function MyModal({idEntry}){
 
         return `${day}/${month} ${hours}:${minutes}`
     }
-    function Pic(val){
+    function AddPic(val){
         if(val !== "#/"){
             console.log(getCount,val)
             let chat = [...getChatText]
             const timeData = GetHour();
             chat.push(`|~|${val}|${timeData}`)
+            autoSave(chat);
             setChatText(chat)
             chatText = chat
             console.log(chatText)
@@ -259,7 +304,7 @@ export function MyModal({idEntry}){
                     </Text>
                 </View>
             ])
-            setChatCount(getChatCount + 1)
+            setChatCount(getChatCount + 1);
         }
         setCamDialog(0)
     }
@@ -298,6 +343,9 @@ export function MyModal({idEntry}){
             console.log(getText)
             const timeData = GetHour()
             const fullData = `${getText}|${timeData}`
+            let chat = [...getChatText];
+            chat.push(fullData);
+            autoSave(chat);
             setChatText([...getChatText,`${getText}|${timeData}`])
             setChat([...getChat,
             <View style={estilo.styleModal.styleEntry}>
@@ -319,7 +367,7 @@ export function MyModal({idEntry}){
                 </Text>
             </View>
             ])
-            setChatCount(getChatCount + 1)
+            setChatCount(getChatCount + 1);
             setText("")
         }
     }
@@ -341,7 +389,7 @@ export function MyModal({idEntry}){
                 {/* </KeyboardAvoidingView>                 */}
             </View>
             {getCamDialog
-            ? <TakeImage picture={Pic}/>
+            ? <TakeImage picture={AddPic}/>
             :<></>}
             <Dialog visible={getDialog} Guardar={Guardar} estilo={estilo} Cancelar={()=>showModal(false)} idEntry={idEntry} setName={setName}/>
             {/* <Modal visible = {getDialog}>
