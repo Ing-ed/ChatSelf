@@ -5,10 +5,10 @@ import { Boton } from "./Boton";
 import { Contexto } from "../Context/Contexto";
 
 export function Input(){
-    let {showModal,ImportJson} = useContext(Contexto)
+    let {showModal,ImportJson,getSettings} = useContext(Contexto)
     return(
         <View>
-            <Boton style={estilo.button} text={"+"} onPress ={() => showModal(1)} onLongPress={ImportJson}/>
+            <Boton style={{...estilo.button,backgroundColor:getSettings.style.principal}} text={"+"} onPress ={() => showModal(1)} onLongPress={ImportJson}/>
         </View>
         
     )

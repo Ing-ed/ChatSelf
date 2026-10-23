@@ -6,6 +6,14 @@ import * as DocumentPicker from "expo-document-picker"
 
 export let Contexto = createContext()
 
+const defaultSettings = {
+    autoSave:true,
+    style : {
+        accent:"#0038FF",
+        principal:"#fff"
+    }
+}
+
 export function ContProvider({ children }) {
     let [getVal, setVal] = useState("")
     let [getModal, setModal] = useState(0)
@@ -16,6 +24,8 @@ export function ContProvider({ children }) {
     let [getPendingImportChat, setPendingImportChat] = useState(null);
     let [getImportFileName, setImportFileName] = useState("");
     let [getShowSettings, setShowSettings] = useState(false);
+    let [getAutoSave, setAutoSave] = useState(true)
+    let [getSettings, setSettings] = useState(defaultSettings)
 
 
     useEffect(() => {
@@ -31,6 +41,28 @@ export function ContProvider({ children }) {
         }
     }, [getModal])
 
+    useEffect(()=>{
+        const settingsFile = `${FileSystem.documentDirectory}settings.json`
+        
+        FileSystem.getInfoAsync(settingsFile)
+        .then((info) =>{
+            if(info.exists){
+                FileSystem.readAsStringAsync(settingsFile)
+                .then((res) =>{
+                    setSettings(JSON.parse(res));
+                })
+            } else {
+                setSettings(defaultSettings);
+            }
+        })
+    },[])
+
+    async function SaveSettings(){
+        const res = await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}settings.json`,JSON.stringify(getSettings))
+    }
+    useEffect(()=>{
+        SaveSettings();
+    },[getSettings])
 
     async function ImportFromUri(uri) {
         try {
@@ -237,7 +269,11 @@ return (
         setImportFileName:setImportFileName,
         ConfirmImport:ConfirmImport,
         getShowSettings:getShowSettings,
-        setShowSettings:setShowSettings
+        setShowSettings:setShowSettings,
+        getSettings:getSettings,
+        setSettings:setSettings,
+        getAutoSave:getAutoSave,
+        setAutoSave:setAutoSave
     }}>
         {children}
     </Contexto.Provider>

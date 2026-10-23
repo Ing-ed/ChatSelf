@@ -7,7 +7,7 @@ import { Boton } from "./Boton"
 import { func } from "prop-types"
 
 export function Entry({idEntry}){
-    let {Delete, showModal, RenameFile} = useContext(Contexto)
+    let {Delete, showModal, RenameFile,getSettings} = useContext(Contexto)
     let [getName, setName] =useState("")
     let [getDialog,setDialog] = useState(false);
 
@@ -52,7 +52,7 @@ export function Entry({idEntry}){
     return(
         <View>
             <TouchableOpacity onPress={abrir} onLongPress={eliminar}>
-                <Text style={estilo.entry} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
+                <Text style={{...estilo.entry,backgroundColor:getSettings.style.principal,color:getSettings.style.accent}} placeholder="Ingrese texto"> {idEntry.replace(".txt","")}</Text>
             </TouchableOpacity>
             <Dialog Guardar={()=> Rename(getName)} visible = {getDialog} estilo={estilo} Cancelar={()=> setDialog(false)}idEntry={idEntry} setName={setName}/>
         </View>

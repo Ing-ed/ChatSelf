@@ -1,6 +1,6 @@
 import { useState,useContext, useEffect} from "react";
 import { Contexto } from "./Context/Contexto";
-import { ScrollView, View,PermissionsAndroid, Alert,Text } from "react-native";
+import { ScrollView, View,PermissionsAndroid, Alert,Text, BackHandler } from "react-native";
 import { Entry } from "./Components/Entry";
 import { MyModal } from "./Components/MyModal";
 import { estilo } from "./Components/estilo";
@@ -11,17 +11,25 @@ import { Boton } from "./Components/Boton";
 import { SetingstModal, SettingstModal } from "./Components/SettingsModal";
 
 export  function Root(){
-    let {modal,entries,getFile,ImportFromUri, getImportDialog, setImportDialog, getImportFileName,setImportFileName, ConfirmImport,setShowSettings, getShowSettings} = useContext(Contexto)
+    let {modal
+        ,entries
+        ,getFile,
+        ImportFromUri,
+         getImportDialog, 
+        setImportDialog,
+         getImportFileName,
+        setImportFileName,
+         ConfirmImport,
+        setShowSettings, 
+        getShowSettings,
+        getAutoSave,
+        setAutoSave,
+        getSettings,
+        setSettings} = useContext(Contexto)
     let [entradas,setEntradas] = useState([])
     
 
-    const settings = {
-        autosave:true,
-        style : {
-            accent:"azul",
-            principal:"blanco"
-        }
-    }
+        
     useEffect(()=>{
         //app estaba cerrada, se abre dessde el archivo
         Linking.getInitialURL().then((url)=>{
@@ -36,14 +44,7 @@ export  function Root(){
         return ()=> subscripion.remove();
     },[])
 
-    // useEffect(() => {
-    //     // console.log("camboEntradas", entries.length)
-    //     let arr = []
-    //     entries.map((item) =>{
-    //         arr.push(<Entry idEntry={item} key={item}/>)
-    //     })
-    //     setEntradas(arr)
-    // },[entries])
+    
     useEffect(() => {
         try{
             PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.READ_PHONE_NUMBERS)
@@ -64,8 +65,8 @@ export  function Root(){
     return(        
     <>
         <View style ={estilo.view}>
-            {getShowSettings ? <SettingstModal settings={settings} autoSave={false}/> : <Boton text={"set"} style={{display:"fixed", top:20, left:20}} onPress={()=> setShowSettings(true)}/>}
-            <Text style={{alignSelf:"center",marginTop:20, borderBottomColor:"#000",borderBottomWidth:3,width:"100%",textAlign:"center"}}>Chats</Text>
+            {getShowSettings ? <SettingstModal /> : <Boton text={"⚙️"} style={{display:"fixed", top:28, left:20, font:{fontSize:22}}} onPress={()=> setShowSettings(true)}/>}
+            <Text style={{alignSelf:"center",marginTop:20, borderBottomColor:"#000",borderBottomWidth:3,width:"100%",textAlign:"center",}}>Chats</Text>
             <ScrollView>
                     {/* Mapeamos el array entries directamente aquí usando el nombre como key única */}
                     {entries && entries.map((item) => (

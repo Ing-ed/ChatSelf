@@ -23,7 +23,7 @@ export function MyModal({idEntry}){
     let [getChatCount,setChatCount] = useState(0)
     let [getDialog,setDialog] = useState(false)
     let [getCamDialog,setCamDialog] = useState(false)
-    let {showModal} = useContext(Contexto)
+    let {showModal,getSettings} = useContext(Contexto)
     let chatText = []
 
 
@@ -90,12 +90,15 @@ export function MyModal({idEntry}){
             .catch((e) => console.log("se produjo un error al leer el archivo", FileSystem.documentDirectory + idEntry))
         } 
         let backhandler = BackHandler.addEventListener("hardwareBackPress",() => {
-            // if(getDialog){
-            //     setDialog(0)
-            // } else {
-            //     setDialog(true)
-            // }
-            showModal(false);
+            if(!getSettings.autoSave){
+                if(getDialog){
+                    setDialog(0)
+                } else {
+                    setDialog(true)
+                }
+            } else {
+                showModal(false);
+            }
             return true
         })
         return () => backhandler.remove()
@@ -282,7 +285,8 @@ export function MyModal({idEntry}){
             let chat = [...getChatText]
             const timeData = GetHour();
             chat.push(`|~|${val}|${timeData}`)
-            autoSave(chat);
+            if(getSettings.autoSave)
+                autoSave(chat);
             setChatText(chat)
             chatText = chat
             console.log(chatText)
@@ -345,7 +349,8 @@ export function MyModal({idEntry}){
             const fullData = `${getText}|${timeData}`
             let chat = [...getChatText];
             chat.push(fullData);
-            autoSave(chat);
+            if(getSettings.autoSave)
+                autoSave(chat);
             setChatText([...getChatText,`${getText}|${timeData}`])
             setChat([...getChat,
             <View style={estilo.styleModal.styleEntry}>
