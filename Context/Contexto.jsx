@@ -26,7 +26,7 @@ export function ContProvider({ children }) {
     let [getShowSettings, setShowSettings] = useState(false);
     let [getAutoSave, setAutoSave] = useState(true)
     let [getSettings, setSettings] = useState(defaultSettings)
-
+    let [getSettingsLoadded, setSettingsLoadded] = useState(false)
 
     useEffect(() => {
         if (!getModal) {
@@ -50,9 +50,11 @@ export function ContProvider({ children }) {
                 FileSystem.readAsStringAsync(settingsFile)
                 .then((res) =>{
                     setSettings(JSON.parse(res));
+                    setSettingsLoadded(true);
                 })
             } else {
                 setSettings(defaultSettings);
+                setSettingsLoadded(true);
             }
         })
     },[])
@@ -61,8 +63,9 @@ export function ContProvider({ children }) {
         const res = await FileSystem.writeAsStringAsync(`${FileSystem.documentDirectory}settings.json`,JSON.stringify(getSettings))
     }
     useEffect(()=>{
-        SaveSettings();
-    },[getSettings])
+        if(getSettingsLoadded)
+            SaveSettings();
+    },[getSettings,getSettingsLoadded])
 
     async function ImportFromUri(uri) {
         try {

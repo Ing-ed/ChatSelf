@@ -21,11 +21,11 @@ export function SettingstModal(){
     }
 
     return(
-        <Modal visible={getShowSettings} onRequestClose={()=> setShowSettings(false)}>
+        <Modal visible={getShowSettings} onRequestClose={()=> setShowSettings(false)} style={{display:"flex", justifyContent:"center", paddingVertical:10}}>
             <View>
-                <Text>Settings</Text>
+                <Text style={{alignSelf:"center",fontSize:20}}>Ajustes</Text>
             </View>
-            <View>
+            <View style={{display:"flex", flexDirection:"row", alignItems:"center", alignSelf:"center",height:"fit-content"}}>
                 <Text>Auto guardado</Text>
                 <RadioButton.Android
                     value={true}
@@ -33,18 +33,18 @@ export function SettingstModal(){
                     onPress={()=> setSettings({...getSettings,autoSave:!getSettings.autoSave})}
                 />
             </View>
-            <View>
-                <Text>Colores</Text>
-                <View>
-                    <View>
+            <View style={{alignSelf:"center"}}>
+                <Text style={{alignSelf:"center"}}>Colores</Text>
+                <View style={{display:"flex", flexDirection:"column",gap:20,width:'100%'}}>
+                    <View >
                         {/* <Text>Color principal</Text> */}
                         {/* <TextInput placeholder={getSettings.style.principal} onChangeText={handlePrincipal}></TextInput> */}
-                        <ColorPicker text={"Color principal"} onSelectColor={handleAccent}/>
+                        <ColorPicker text={"Color de fondo"} onSelectColor={handlePrincipal}/>
                     </View>
                     <View>
                         {/* <Text>Color acento</Text>
                         <TextInput placeholder={getSettings.style.accent} onChangeText={handleAccent}></TextInput> */}
-                        <ColorPicker text={"Color de acento"} onSelectColor={handleAccent}/>
+                        <ColorPicker text={"Color de texto"} onSelectColor={handleAccent}/>
                     </View>
 
                 </View>

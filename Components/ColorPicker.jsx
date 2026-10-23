@@ -66,10 +66,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    width: '80%',
+    width: '100%',
     backgroundColor: '#fff',
     borderRadius: 16,
     padding: 20,
+    alignSelf:"center",
     alignItems: 'center',
     elevation: 5,
   },
@@ -82,6 +83,8 @@ const styles = StyleSheet.create({
   paletteContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    width:'100%',
+    alignSelf:"center",
     justifyContent: 'center',
     gap: 12,
     marginBottom: 20,
